@@ -1,0 +1,41 @@
+# Version control
+.git
+.gitignore
+
+# Dev dependencies and virtual envs
+.venv
+*.egg-info
+
+# Compiled Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+
+# Test artefacts
+tests/
+.pytest_cache
+.coverage
+coverage.xml
+htmlcov/
+
+# Local environment — never bake secrets into the image
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+.idea
+.vscode
+
+# CI / repo docs
+.github
+README.md
+DEPLOYMENT.md
+
+# Alembic migration cache
+alembic/__pycache__
+alembic/versions/__pycache__

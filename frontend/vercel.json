@@ -1,0 +1,9 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "env": {
+    "API_URL": "@cupcast-api-url"
+  },
+  "regions": ["iad1"]
+}

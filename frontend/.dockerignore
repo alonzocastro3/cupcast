@@ -1,0 +1,26 @@
+# Version control
+.git
+.gitignore
+
+# Build output — rebuilt inside the container
+.next
+out
+
+# Dev dependencies — installed fresh by npm ci
+node_modules
+
+# Local secrets — never bake into the image
+.env.local
+.env*.local
+!.env.local.example
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea
+.vscode
+
+# CI / repo docs
+.github
+README.md
+DEPLOYMENT.md

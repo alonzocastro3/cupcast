@@ -1,0 +1,61 @@
+# ── Build stage ───────────────────────────────────────────────────────────────
+# Installs runtime dependencies into an isolated virtualenv, then discards the
+# build tooling. Only the venv is copied into the final image.
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /build
+
+RUN python -m venv /venv
+ENV PATH="/venv/bin:$PATH"
+
+COPY pyproject.toml .
+# Stub the package so pip -e can resolve the entry point during install
+RUN mkdir -p app && touch app/__init__.py \
+    && pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir .
+
+# ── Runtime stage ─────────────────────────────────────────────────────────────
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/venv/bin:$PATH" \
+    PORT=8000
+
+# Non-root user for security — never run the API as root in production
+RUN groupadd --system --gid 1001 app \
+    && useradd --system --uid 1001 --gid app --no-create-home --shell /sbin/nologin app
+
+WORKDIR /app
+
+# Copy only the venv, not build tools
+COPY --from=builder /venv /venv
+
+# Copy application source (tests and dev config are excluded via .dockerignore)
+COPY --chown=app:app alembic/ alembic/
+COPY --chown=app:app alembic.ini .
+COPY --chown=app:app app/ app/
+COPY --chown=app:app pyproject.toml .
+
+USER app
+
+EXPOSE 8000
+
+# Liveness check — polls the dedicated /health/live endpoint.
+# start-period gives time for DB connections to warm up before the first check.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/live')"]
+
+# Migrations are NOT run here — apply them with:
+#   docker run --rm -e DATABASE_URL=... cupcast-backend alembic upgrade head
+# before rolling out a new image, to avoid running migrations across every
+# replica simultaneously.
+CMD exec uvicorn app.main:app \
+        --host 0.0.0.0 \
+        --port "${PORT:-8000}" \
+        --workers 1 \
+        --no-access-log \
+        --log-level warning
