@@ -17,10 +17,9 @@ from unittest.mock import MagicMock
 
 import pytest
 import pytest_asyncio
-from httpx import ASGITransport, AsyncClient
+from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.main import app as fastapi_app
 from app.models.team import Team as TeamModel
 from app.simulation.engine import (
     _run_simulations_sync,
@@ -30,7 +29,6 @@ from app.simulation.engine import (
     _simulate_knockout,
     _simulate_once,
 )
-
 
 # ── Fixtures ─────────────────────────────────────────────────────────────────
 

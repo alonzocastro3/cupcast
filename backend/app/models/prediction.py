@@ -21,7 +21,11 @@ class Prediction(Base):
     match_id: Mapped[int] = mapped_column(Integer, ForeignKey("matches.id"), nullable=False)
     session_id: Mapped[str] = mapped_column(String(36), nullable=False)
     predicted_outcome: Mapped[PredictedOutcome] = mapped_column(
-        Enum(PredictedOutcome, name="predictedoutcome", values_callable=lambda e: [m.value for m in e]),
+        Enum(
+            PredictedOutcome,
+            name="predictedoutcome",
+            values_callable=lambda e: [m.value for m in e],
+        ),
         nullable=False,
     )
     predicted_home_score: Mapped[int | None] = mapped_column(Integer, nullable=True)

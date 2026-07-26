@@ -2,15 +2,21 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from app.dependencies import CacheDep, PaginationDep, SessionDep
 from app.enums import MatchStatus
+from app.limiter import limiter
 from app.repositories.match import MatchRepository
 from app.repositories.prediction import PredictionRepository
 from app.schemas import Page
 from app.schemas.match import MatchRead
-from app.schemas.prediction import ModelPrediction, PredictionSubmitRequest, PredictionSubmitResponse, PredictionSummary
+from app.schemas.prediction import (
+    ModelPrediction,
+    PredictionSubmitRequest,
+    PredictionSubmitResponse,
+    PredictionSummary,
+)
 from app.services.match import MatchService
 from app.services.model_prediction import ModelPredictionService
 from app.services.prediction import DuplicatePredictionError, MatchNotFoundError, PredictionService
@@ -89,7 +95,9 @@ async def get_model_prediction(
     response_model=PredictionSubmitResponse,
     status_code=status.HTTP_201_CREATED,
 )
+@limiter.limit("10/minute")
 async def submit_prediction(
+    request: Request,
     match_id: int,
     body: PredictionSubmitRequest,
     service: PredictionServiceDep,

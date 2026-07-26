@@ -31,8 +31,8 @@ _META = SimulationMeta(
     tie_breaking="Points → Goal Difference → Goals Scored → Alphabetical team code",
     knockout_draws="50/50 coin flip (penalty-shootout proxy; no extra-time model)",
     limitations=[
-        "Goal counts are synthetic — the model predicts win/draw/loss probabilities only, not scores",
-        "Home advantage (+0.05) is applied to the first team in each pairing; no neutral-ground mode",
+        "Goal counts are synthetic — the model predicts win/draw/loss probabilities only, not scores",  # noqa: E501
+        "Home advantage (+0.05) is applied to the first team in each pairing; no neutral-ground mode",  # noqa: E501
         "Tie-breaking uses no head-to-head record within groups",
         "Knockout draws are resolved by a coin flip, not an extra-time model",
         (
@@ -46,7 +46,9 @@ _META = SimulationMeta(
 
 @router.get("/api/v1/simulations/tournament", response_model=TournamentSimulationResponse)
 async def tournament_simulation(
-    n: int = Query(default=1000, ge=100, le=10000, description="Number of Monte Carlo simulations"),
+    n: int = Query(
+        default=1000, ge=100, le=10000, description="Number of Monte Carlo simulations"
+    ),
     seed: int | None = Query(None, description="Random seed for reproducibility"),
     session: SessionDep = ...,
     cache: CacheDep = ...,
@@ -58,7 +60,9 @@ async def tournament_simulation(
 
     teams = await TeamRepository(session).list(limit=200, offset=0)
     if not teams:
-        raise HTTPException(status_code=503, detail="No teams in database — run the seed script first")
+        raise HTTPException(
+            status_code=503, detail="No teams in database — run the seed script first"
+        )
 
     probs, used_seed = await run_simulations(teams, n=n, seed=seed)
 

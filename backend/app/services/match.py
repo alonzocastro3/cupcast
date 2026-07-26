@@ -4,8 +4,8 @@ from app.enums import MatchStatus
 from app.repositories.match import MatchRepository
 from app.schemas.match import MatchRead
 from app.services.cache import (
-    CacheService,
     TTL_MATCHES,
+    CacheService,
     key_match,
     key_match_list,
 )

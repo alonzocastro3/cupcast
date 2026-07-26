@@ -5,8 +5,8 @@ from app.prediction_engine.model import MODEL_VERSION, ModelPredictor
 from app.repositories.match import MatchRepository
 from app.schemas.prediction import ModelPrediction
 from app.services.cache import (
-    CacheService,
     TTL_MODEL_PREDICTION,
+    CacheService,
     key_model_prediction,
 )
 

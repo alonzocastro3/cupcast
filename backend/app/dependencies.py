@@ -28,7 +28,9 @@ CacheDep = Annotated[CacheService, Depends(get_cache_service)]
 class Pagination:
     def __init__(
         self,
-        limit: int = Query(default=20, ge=1, le=100, description="Number of items to return (max 100)"),
+        limit: int = Query(
+            default=20, ge=1, le=100, description="Number of items to return (max 100)"
+        ),
         offset: int = Query(default=0, ge=0, description="Number of items to skip"),
     ) -> None:
         self.limit = limit

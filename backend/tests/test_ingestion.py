@@ -29,7 +29,6 @@ from app.integrations.football.base import (
     RawTeam,
 )
 from app.models.team import Team
-from app.models.match import Match
 from app.services.ingestion_service import (
     IngestionService,
     SyncResult,

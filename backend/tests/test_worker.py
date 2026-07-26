@@ -7,14 +7,10 @@ Scheduler tests use an in-process mock provider so no HTTP calls are made.
 """
 from __future__ import annotations
 
-import asyncio
 import time
 from datetime import datetime, timezone
-from unittest.mock import AsyncMock, patch
 
-import pytest
 from sqlalchemy import text
-from sqlalchemy.pool import NullPool
 
 from app.integrations.football.base import (
     FootballDataProvider,
@@ -24,7 +20,7 @@ from app.integrations.football.base import (
     RawTeam,
 )
 from app.services.ingestion_service import SyncResult
-from app.worker.health import HEALTH_FILE, read_health, write_health
+from app.worker.health import read_health, write_health
 from app.worker.lock import advisory_lock
 from app.worker.scheduler import SyncScheduler
 

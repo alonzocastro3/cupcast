@@ -26,7 +26,6 @@ from app.services.news_service import (
     _deduplicate,
     _detect_team_codes,
     _jaccard,
-    _title_tokens,
     _url_dedup_key,
     _validate_and_sanitize_url,
 )
@@ -372,6 +371,7 @@ async def test_service_invalid_image_url_becomes_none():
 def _mock_httpx_response(payload: dict, status_code: int = 200):
     """Return an AsyncMock that simulates httpx.AsyncClient.get."""
     from unittest.mock import AsyncMock, MagicMock
+
     import httpx
 
     response = MagicMock(spec=httpx.Response)

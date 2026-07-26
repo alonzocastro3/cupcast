@@ -18,12 +18,11 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from app.config import settings
-from app.database import AsyncSessionLocal
 from app.database import engine as _default_engine
 from app.integrations.football.base import FootballDataProvider
 from app.integrations.football.provider import FootballDataOrgProvider
@@ -75,7 +74,9 @@ class SyncScheduler:
     ) -> None:
         self._engine = engine or _default_engine
         self._provider = provider
-        self._interval = interval_seconds if interval_seconds is not None else settings.sync_interval_seconds
+        self._interval = (
+            interval_seconds if interval_seconds is not None else settings.sync_interval_seconds
+        )
         self._lock_key = lock_key if lock_key is not None else settings.sync_lock_key
         self._running = False
         self._consecutive_failures = 0

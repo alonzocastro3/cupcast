@@ -5,6 +5,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import asyncpg
+import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
@@ -15,9 +16,23 @@ import app.models  # noqa: F401 — registers all models with Base.metadata
 from app.config import settings
 from app.database import Base, get_db
 from app.dependencies import get_cache_service
+from app.limiter import limiter
 from app.main import app as fastapi_app
 
 _TEST_DB_URL = settings.database_url.rsplit("/", 1)[0] + "/cupcast_test"
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limiter():
+    """Clear in-memory rate-limit counters before every test.
+
+    The rate limiter is a module-level singleton; without resetting it, tests
+    that trigger the limit (e.g. test_hardening.py) would bleed state into
+    subsequent tests and cause spurious 429s.
+    """
+    limiter._storage.reset()
+    yield
+    limiter._storage.reset()
 
 
 async def _ensure_test_db() -> None:
@@ -98,14 +113,20 @@ async def db_session(test_engine) -> AsyncGenerator[AsyncSession, None]:
 
 @pytest_asyncio.fixture
 async def api_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
-    """HTTP client whose get_db and get_cache_service dependencies are overridden."""
+    """HTTP client whose get_db and get_cache_service dependencies are overridden.
+
+    raise_app_exceptions=False: Starlette's ServerErrorMiddleware sends a 500
+    response AND re-raises the exception; without this flag httpx would propagate
+    the re-raise to the test instead of returning the 500 response.
+    """
 
     async def _override_db() -> AsyncGenerator[AsyncSession, None]:
         yield db_session
 
     fastapi_app.dependency_overrides[get_db] = _override_db
     fastapi_app.dependency_overrides[get_cache_service] = lambda: _NoOpCache()
-    async with AsyncClient(transport=ASGITransport(app=fastapi_app), base_url="http://test") as ac:
+    transport = ASGITransport(app=fastapi_app, raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
     fastapi_app.dependency_overrides.pop(get_db, None)
     fastapi_app.dependency_overrides.pop(get_cache_service, None)

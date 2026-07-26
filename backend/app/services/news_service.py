@@ -33,7 +33,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 
 from app.integrations.news.base import NewsProvider, NewsProviderError, RawArticle
 from app.schemas.news import NewsArticle
-from app.services.cache import CacheService, TTL_NEWS, key_news
+from app.services.cache import TTL_NEWS, CacheService, key_news
 
 logger = logging.getLogger(__name__)
 

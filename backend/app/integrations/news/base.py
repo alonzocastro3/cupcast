@@ -12,7 +12,6 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-
 # ── Exceptions ────────────────────────────────────────────────────────────────
 
 class NewsProviderError(Exception):

@@ -33,7 +33,7 @@ async def list_news(
     service: NewsServiceDep,
     team_codes: list[str] | None = Query(
         None,
-        description="Filter by ISO 3-letter country codes (e.g. BRA, FRA). Multiple values OR-matched.",
+        description="Filter by ISO 3-letter country codes (e.g. BRA, FRA). Multiple values OR-matched.",  # noqa: E501
     ),
 ) -> dict:
     articles, total = await service.get_news(

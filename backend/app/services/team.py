@@ -3,8 +3,8 @@ from __future__ import annotations
 from app.repositories.team import TeamRepository
 from app.schemas.team import TeamRead
 from app.services.cache import (
-    CacheService,
     TTL_TEAMS,
+    CacheService,
     key_team,
     key_team_list,
 )

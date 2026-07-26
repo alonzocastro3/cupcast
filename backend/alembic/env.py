@@ -1,10 +1,10 @@
 import asyncio
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.models  # noqa: F401 — registers Team, Match, Prediction with Base.metadata
+from alembic import context
 from app.config import settings
 from app.database import Base
 

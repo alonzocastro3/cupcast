@@ -5,7 +5,8 @@ from pydantic import BaseModel, ConfigDict, Field
 DISCLAIMER = (
     "Scores reflect sentiment in sampled news headlines and summaries only. "
     "They do not represent fan opinion, general public sentiment, or the broader internet. "
-    "Analysis uses a deterministic lexicon model (VADER) applied to recent articles fetched from NewsAPI."
+    "Analysis uses a deterministic lexicon model (VADER) applied to recent articles "
+    "fetched from NewsAPI."
 )
 
 

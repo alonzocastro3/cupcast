@@ -9,8 +9,8 @@ from app.schemas.prediction import (
     PredictionSummary,
 )
 from app.services.cache import (
-    CacheService,
     TTL_PREDICTION_SUMMARY,
+    CacheService,
     key_prediction_summary,
 )
 

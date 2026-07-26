@@ -13,6 +13,36 @@ The API is available at `http://localhost:8000`. Interactive docs at `/docs`.
 
 ---
 
+## Security
+
+### Defence in depth
+
+| Layer | Mechanism |
+|---|---|
+| **Transport** | TLS required in production (enforced via `HSTS: max-age=31536000; includeSubDomains`) |
+| **Host validation** | `TrustedHostMiddleware` — set `ALLOWED_HOSTS` in production |
+| **CORS** | Strict allow-list via `CORS_ORIGINS`; `localhost` rejected in production |
+| **Security headers** | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `X-XSS-Protection: 0`, `Referrer-Policy`, `Permissions-Policy` |
+| **Rate limiting** | `POST /api/v1/matches/{id}/predictions` — 10 requests/minute per IP |
+| **Error safety** | Stack traces never exposed; generic "Internal server error" returned |
+| **Request tracing** | Every response carries `X-Request-ID` for correlation |
+| **Docs** | `/docs` and `/redoc` disabled in production (`ENVIRONMENT=production`) |
+| **Debug mode** | `DEBUG=true` rejected at startup in production |
+
+### Production checklist
+
+- [ ] Set `ENVIRONMENT=production`
+- [ ] Set `DEBUG=false` (default; startup rejects `true` in production)
+- [ ] Set `CORS_ORIGINS` to your frontend origin(s) — no `localhost`
+- [ ] Set `ALLOWED_HOSTS` to your domain(s) — no wildcard
+- [ ] Rotate `DATABASE_URL` and `REDIS_URL` credentials
+- [ ] Configure TLS termination at the load balancer
+- [ ] Set `LOG_LEVEL=INFO` (structured JSON logging enabled automatically)
+- [ ] Configure Redis persistence and connection limits
+- [ ] Verify `/health/ready` is reachable from your orchestrator
+
+---
+
 ## Environment variables
 
 All variables are optional unless marked required.
@@ -24,6 +54,31 @@ All variables are optional unless marked required.
 | `DATABASE_URL` | `postgresql+asyncpg://cupcast:cupcast@localhost:5432/cupcast` | PostgreSQL connection string |
 | `REDIS_URL` | `redis://localhost:6379` | Redis connection string |
 | `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated list of allowed origins |
+
+### Runtime
+
+| Variable | Default | Description |
+|---|---|---|
+| `ENVIRONMENT` | `development` | `development`, `production`, or `test` |
+| `DEBUG` | `false` | Expose tracebacks in error responses (never in production) |
+| `LOG_LEVEL` | `INFO` | Log verbosity: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
+| `ALLOWED_HOSTS` | `*` | Comma-separated hostnames; `*` disables host validation |
+
+### Database connection pool
+
+| Variable | Default | Description |
+|---|---|---|
+| `DATABASE_POOL_SIZE` | `5` | Number of persistent connections |
+| `DATABASE_POOL_MAX_OVERFLOW` | `10` | Extra connections above pool size |
+| `DATABASE_POOL_TIMEOUT` | `30` | Seconds to wait for a connection |
+| `DATABASE_POOL_RECYCLE` | `1800` | Recycle connections after N seconds |
+
+### Redis
+
+| Variable | Default | Description |
+|---|---|---|
+| `REDIS_SOCKET_CONNECT_TIMEOUT` | `5` | TCP connect timeout (seconds) |
+| `REDIS_SOCKET_TIMEOUT` | `5` | Per-command timeout (seconds) |
 
 ### Football data provider
 
@@ -62,16 +117,19 @@ World Cup articles from [NewsAPI.org](https://newsapi.org/register) (free develo
 
 | Method | Path | Description |
 |---|---|---|
+| `GET` | `/health/live` | Liveness probe — always 200 while process is running |
+| `GET` | `/health/ready` | Readiness probe — 200 when PostgreSQL and Redis are reachable |
 | `GET` | `/api/v1/teams` | Paginated team list |
 | `GET` | `/api/v1/teams/{id}` | Single team |
 | `GET` | `/api/v1/matches` | Paginated match list (filter by status, stage, team) |
 | `GET` | `/api/v1/matches/{id}` | Single match |
 | `GET` | `/api/v1/matches/{id}/prediction-summary` | Community prediction breakdown |
 | `GET` | `/api/v1/matches/{id}/model-prediction` | Model win-probability estimate |
-| `POST` | `/api/v1/matches/{id}/predictions` | Submit a prediction |
+| `POST` | `/api/v1/matches/{id}/predictions` | Submit a prediction (rate-limited: 10/min/IP) |
 | `GET` | `/api/v1/news` | World Cup news (paginated, team filter) |
 | `GET` | `/api/v1/sentiment` | News sentiment for all teams |
 | `GET` | `/api/v1/teams/{id}/sentiment` | News sentiment for one team |
+| `GET` | `/api/v1/simulations/tournament` | Monte Carlo tournament simulation |
 
 ---
 

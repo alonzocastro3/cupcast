@@ -27,8 +27,8 @@ from app.schemas.sentiment import (
     TeamSentimentRead,
 )
 from app.services.cache import (
-    CacheService,
     TTL_SENTIMENT,
+    CacheService,
     key_sentiment_all,
     key_sentiment_team,
 )
