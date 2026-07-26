@@ -1,4 +1,5 @@
 """Custom ASGI middleware for request instrumentation and security headers."""
+
 from __future__ import annotations
 
 import logging
@@ -86,6 +87,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
                 body["request_id"] = request_id
             if settings.debug:
                 import traceback
+
                 body["traceback"] = traceback.format_exc()
             response = JSONResponse(status_code=500, content=body)
             if request_id:
@@ -99,7 +101,5 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
         if self._hsts:
-            response.headers["Strict-Transport-Security"] = (
-                "max-age=31536000; includeSubDomains"
-            )
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response

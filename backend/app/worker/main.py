@@ -24,6 +24,7 @@ Environment variables:
 The worker writes a health snapshot to /tmp/worker_health.json after every
 cycle.  Docker's healthcheck reads this file to confirm liveness.
 """
+
 from __future__ import annotations
 
 import asyncio

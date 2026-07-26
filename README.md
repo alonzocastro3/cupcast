@@ -2,6 +2,9 @@
 
 World Cup prediction and live intelligence dashboard.
 
+[![Backend CI](https://github.com/alonzocastro3/cupcast/actions/workflows/backend.yml/badge.svg)](https://github.com/alonzocastro3/cupcast/actions/workflows/backend.yml)
+[![Frontend CI](https://github.com/alonzocastro3/cupcast/actions/workflows/frontend.yml/badge.svg)](https://github.com/alonzocastro3/cupcast/actions/workflows/frontend.yml)
+
 ## Stack
 
 | Layer    | Technology                        |
@@ -485,3 +488,61 @@ cupcast/
     ├── package.json
     └── src/app/                 # Next.js App Router
 ```
+
+## Security
+
+### Headers
+
+Every response includes the following security headers:
+
+| Header | Value |
+|--------|-------|
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `DENY` |
+| `X-XSS-Protection` | `0` (let CSP handle XSS) |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Permissions-Policy` | `geolocation=(), microphone=(), camera=()` |
+| `Strict-Transport-Security` | Set only when `ENVIRONMENT=production` |
+
+### Rate limiting
+
+`POST /api/v1/matches/{id}/predictions` is limited to **10 requests per minute per IP**. Clients that exceed the limit receive `429 Too Many Requests` with a `Retry-After: 60` header.
+
+### Exception handling
+
+Unhandled exceptions return a generic `{"detail": "Internal server error"}` response. Stack traces are never exposed unless `DEBUG=true` (forbidden in production). All errors include a `request_id` for log correlation.
+
+### Request tracing
+
+Every request receives an `X-Request-ID` header in the response. Clients may inject their own value via `X-Request-ID` on the request and it will be echoed back.
+
+### CORS
+
+Allowed origins are configured via `CORS_ORIGINS` (comma-separated). In production this must be an explicit list — wildcard origins are rejected.
+
+### Trusted hosts
+
+Set `ALLOWED_HOSTS` to your domain(s) in production. If not `*`, the API rejects requests with mismatched `Host` headers with `400 Bad Request`.
+
+### API docs
+
+Interactive docs (`/docs`, `/redoc`) are disabled when `ENVIRONMENT=production`.
+
+## Production Checklist
+
+Before going live, verify each item:
+
+- [ ] `ENVIRONMENT=production` is set
+- [ ] `DEBUG=false` (default) — stack traces are suppressed
+- [ ] `CORS_ORIGINS` is an explicit list of allowed origins (no `*`)
+- [ ] `ALLOWED_HOSTS` is set to your domain(s) (not `*`)
+- [ ] `SECRET_KEY` / credentials are stored in secrets management (not in `.env` committed to git)
+- [ ] `FOOTBALL_API_KEY` and `NEWS_API_KEY` are set if live data ingestion is needed
+- [ ] PostgreSQL is provisioned with appropriate connection limits; `DATABASE_POOL_SIZE` and `DATABASE_POOL_MAX_OVERFLOW` are tuned
+- [ ] Redis is reachable and `REDIS_URL` is set; `REDIS_SOCKET_TIMEOUT` is configured
+- [ ] HTTPS is terminated at the load balancer / reverse proxy; HSTS fires automatically when `ENVIRONMENT=production`
+- [ ] `POST /health/ready` returns `200` (both PostgreSQL and Redis are reachable)
+- [ ] Log aggregation is configured to ingest JSON logs (`LOG_LEVEL=INFO` or `WARNING`)
+- [ ] Dependabot is enabled and dependency PRs are being reviewed
+- [ ] CI coverage gate passes (`--cov-fail-under=70`)
+- [ ] No secrets in git history (`git log` + `git diff` review before first push)

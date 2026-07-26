@@ -17,10 +17,10 @@ MODEL_VERSION = "1.0.0"
 # Feature weights — intentionally readable and easy to tune.
 _W_ATTACKING = 0.25
 _W_DEFENSIVE = 0.20
-_W_RANKING   = 0.20
-_W_ELO       = 0.25
-_W_FORM      = 0.05
-_W_WIN_RATE  = 0.05
+_W_RANKING = 0.20
+_W_ELO = 0.25
+_W_FORM = 0.05
+_W_WIN_RATE = 0.05
 
 # Draw baseline: added symmetrically before normalization.
 _DRAW_BASE = 0.30

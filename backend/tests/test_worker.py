@@ -5,6 +5,7 @@ and failure recovery.
 Lock tests use the real test DB via the test_engine fixture.
 Scheduler tests use an in-process mock provider so no HTTP calls are made.
 """
+
 from __future__ import annotations
 
 import time
@@ -39,16 +40,12 @@ async def test_lock_acquired_when_free(test_engine):
 async def test_lock_not_acquired_when_held(test_engine):
     """A second acquire on the same key must return False."""
     async with test_engine.connect() as holder:
-        await holder.execute(
-            text("SELECT pg_advisory_lock(:key)"), {"key": _TEST_LOCK_KEY}
-        )
+        await holder.execute(text("SELECT pg_advisory_lock(:key)"), {"key": _TEST_LOCK_KEY})
         # advisory_lock opens its own connection → can't steal the held lock
         async with advisory_lock(test_engine, key=_TEST_LOCK_KEY) as acquired:
             assert acquired is False
         # Release so the next test starts clean
-        await holder.execute(
-            text("SELECT pg_advisory_unlock(:key)"), {"key": _TEST_LOCK_KEY}
-        )
+        await holder.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": _TEST_LOCK_KEY})
 
 
 async def test_lock_released_after_context(test_engine):
@@ -100,9 +97,7 @@ def test_write_and_read_health(tmp_path, monkeypatch):
 
 
 def test_read_health_returns_none_when_missing(tmp_path, monkeypatch):
-    monkeypatch.setattr(
-        "app.worker.health.HEALTH_FILE", tmp_path / "nonexistent.json"
-    )
+    monkeypatch.setattr("app.worker.health.HEALTH_FILE", tmp_path / "nonexistent.json")
     assert read_health() is None
 
 
@@ -190,15 +185,11 @@ async def test_tick_skips_when_lock_held(test_engine, monkeypatch, tmp_path):
     monkeypatch.setattr("app.config.settings.football_api_key", "test-key")
 
     async with test_engine.connect() as holder:
-        await holder.execute(
-            text("SELECT pg_advisory_lock(:key)"), {"key": _TEST_LOCK_KEY}
-        )
+        await holder.execute(text("SELECT pg_advisory_lock(:key)"), {"key": _TEST_LOCK_KEY})
         scheduler = SyncScheduler(engine=test_engine, lock_key=_TEST_LOCK_KEY)
         result = await scheduler._tick()
         assert result.skipped_locked is True
-        await holder.execute(
-            text("SELECT pg_advisory_unlock(:key)"), {"key": _TEST_LOCK_KEY}
-        )
+        await holder.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": _TEST_LOCK_KEY})
 
 
 async def test_tick_succeeds_with_valid_provider(test_engine, monkeypatch, tmp_path):
@@ -220,9 +211,7 @@ async def test_tick_succeeds_with_valid_provider(test_engine, monkeypatch, tmp_p
     assert scheduler._consecutive_failures == 0
 
 
-async def test_tick_increments_consecutive_failures_on_error(
-    test_engine, monkeypatch, tmp_path
-):
+async def test_tick_increments_consecutive_failures_on_error(test_engine, monkeypatch, tmp_path):
     """Provider error is caught; consecutive_failures increments."""
     monkeypatch.setattr("app.worker.health.HEALTH_FILE", tmp_path / "h.json")
     monkeypatch.setattr("app.config.settings.football_api_key", "test-key")
@@ -247,9 +236,7 @@ async def test_tick_increments_consecutive_failures_on_error(
     assert scheduler._consecutive_failures == 1
 
 
-async def test_tick_resets_consecutive_failures_on_success(
-    test_engine, monkeypatch, tmp_path
-):
+async def test_tick_resets_consecutive_failures_on_success(test_engine, monkeypatch, tmp_path):
     """consecutive_failures resets to zero after a successful tick."""
     monkeypatch.setattr("app.worker.health.HEALTH_FILE", tmp_path / "h.json")
     monkeypatch.setattr("app.config.settings.football_api_key", "test-key")
@@ -267,9 +254,7 @@ async def test_tick_resets_consecutive_failures_on_success(
     assert scheduler._consecutive_failures == 0
 
 
-async def test_scheduler_continues_after_provider_failure(
-    test_engine, monkeypatch, tmp_path
-):
+async def test_scheduler_continues_after_provider_failure(test_engine, monkeypatch, tmp_path):
     """consecutive_failures increments on crash and resets to 0 on success."""
     monkeypatch.setattr("app.worker.health.HEALTH_FILE", tmp_path / "h.json")
     monkeypatch.setattr("app.config.settings.football_api_key", "test-key")
@@ -327,9 +312,7 @@ async def test_stop_exits_loop(test_engine, monkeypatch, tmp_path):
     assert elapsed < 5
 
 
-async def test_timeout_provider_treated_as_failure(
-    test_engine, monkeypatch, tmp_path
-):
+async def test_timeout_provider_treated_as_failure(test_engine, monkeypatch, tmp_path):
     """ProviderTimeoutError is surfaced via the infrastructure exception path."""
     monkeypatch.setattr("app.worker.health.HEALTH_FILE", tmp_path / "h.json")
     monkeypatch.setattr("app.config.settings.football_api_key", "test-key")
@@ -363,6 +346,7 @@ async def test_health_file_written_after_tick(test_engine, monkeypatch, tmp_path
     scheduler._flush_health(result)
 
     import json
+
     assert health_path.exists()
     data = json.loads(health_path.read_text())
     assert "checked_at" in data

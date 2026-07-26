@@ -15,6 +15,7 @@ _TZ = timezone.utc
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+
 def _team(name: str, code: str) -> Team:
     return Team(
         name=name,
@@ -47,6 +48,7 @@ async def _seed(db: AsyncSession) -> tuple[int, int]:
 
 
 # ── Successful creation ───────────────────────────────────────────────────────
+
 
 async def test_submit_prediction_returns_201(
     api_client: AsyncClient, db_session: AsyncSession
@@ -119,6 +121,7 @@ async def test_submit_prediction_without_scores_accepted(
 
 # ── Community summary updates ─────────────────────────────────────────────────
 
+
 async def test_community_summary_accumulates(
     api_client: AsyncClient, db_session: AsyncSession
 ) -> None:
@@ -149,6 +152,7 @@ async def test_community_summary_accumulates(
 
 # ── Separate sessions ─────────────────────────────────────────────────────────
 
+
 async def test_separate_sessions_can_each_predict(
     api_client: AsyncClient, db_session: AsyncSession
 ) -> None:
@@ -166,6 +170,7 @@ async def test_separate_sessions_can_each_predict(
 
 
 # ── Duplicate submission → 409 ────────────────────────────────────────────────
+
 
 async def test_duplicate_prediction_returns_409(
     api_client: AsyncClient, db_session: AsyncSession
@@ -209,6 +214,7 @@ async def test_same_session_different_matches_allowed(
 
 # ── Invalid match → 404 ──────────────────────────────────────────────────────
 
+
 async def test_invalid_match_returns_404(api_client: AsyncClient) -> None:
     resp = await api_client.post(
         "/api/v1/matches/99999/predictions",
@@ -219,6 +225,7 @@ async def test_invalid_match_returns_404(api_client: AsyncClient) -> None:
 
 
 # ── Invalid outcome → 422 ────────────────────────────────────────────────────
+
 
 async def test_invalid_outcome_returns_422(
     api_client: AsyncClient, db_session: AsyncSession
@@ -232,6 +239,7 @@ async def test_invalid_outcome_returns_422(
 
 
 # ── Negative score → 422 ─────────────────────────────────────────────────────
+
 
 async def test_negative_home_score_returns_422(
     api_client: AsyncClient, db_session: AsyncSession
@@ -267,6 +275,7 @@ async def test_negative_away_score_returns_422(
 
 # ── Score / outcome mismatch → 422 ──────────────────────────────────────────
 
+
 async def test_score_outcome_mismatch_home_win_returns_422(
     api_client: AsyncClient, db_session: AsyncSession
 ) -> None:
@@ -275,7 +284,7 @@ async def test_score_outcome_mismatch_home_win_returns_422(
         f"/api/v1/matches/{match_id}/predictions",
         json={
             "session_id": "sess-b",
-            "predicted_outcome": "draw",       # mismatch: scores say home wins
+            "predicted_outcome": "draw",  # mismatch: scores say home wins
             "predicted_home_score": 3,
             "predicted_away_score": 1,
         },
@@ -291,7 +300,7 @@ async def test_score_outcome_mismatch_away_win_returns_422(
         f"/api/v1/matches/{match_id}/predictions",
         json={
             "session_id": "sess-c",
-            "predicted_outcome": "home_win",   # mismatch: scores say away wins
+            "predicted_outcome": "home_win",  # mismatch: scores say away wins
             "predicted_home_score": 0,
             "predicted_away_score": 2,
         },
@@ -307,7 +316,7 @@ async def test_score_outcome_mismatch_draw_returns_422(
         f"/api/v1/matches/{match_id}/predictions",
         json={
             "session_id": "sess-d",
-            "predicted_outcome": "away_win",   # mismatch: equal scores → draw
+            "predicted_outcome": "away_win",  # mismatch: equal scores → draw
             "predicted_home_score": 1,
             "predicted_away_score": 1,
         },
@@ -332,6 +341,7 @@ async def test_only_one_score_provided_returns_422(
 
 
 # ── session_id validation ─────────────────────────────────────────────────────
+
 
 async def test_empty_session_id_returns_422(
     api_client: AsyncClient, db_session: AsyncSession

@@ -4,6 +4,7 @@ Abstract football data provider interface.
 Concrete adapters implement FootballDataProvider. Raw payload schemas
 validate external API responses before any data reaches the database.
 """
+
 from __future__ import annotations
 
 import abc
@@ -12,6 +13,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 # ── Exceptions ────────────────────────────────────────────────────────────────
+
 
 class ProviderError(Exception):
     """Raised when a provider call fails."""
@@ -30,6 +32,7 @@ class ProviderAuthError(ProviderError):
 
 
 # ── Raw payload schemas ───────────────────────────────────────────────────────
+
 
 class RawTeam(BaseModel):
     """Validated representation of a team from an external provider.
@@ -69,6 +72,7 @@ class RawFixture(BaseModel):
 
 
 # ── Abstract interface ────────────────────────────────────────────────────────
+
 
 class FootballDataProvider(abc.ABC):
     """

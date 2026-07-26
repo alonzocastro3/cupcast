@@ -1,4 +1,5 @@
 """GET /api/v1/simulations/tournament — Monte Carlo World Cup simulation."""
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -46,9 +47,7 @@ _META = SimulationMeta(
 
 @router.get("/api/v1/simulations/tournament", response_model=TournamentSimulationResponse)
 async def tournament_simulation(
-    n: int = Query(
-        default=1000, ge=100, le=10000, description="Number of Monte Carlo simulations"
-    ),
+    n: int = Query(default=1000, ge=100, le=10000, description="Number of Monte Carlo simulations"),
     seed: int | None = Query(None, description="Random seed for reproducibility"),
     session: SessionDep = ...,
     cache: CacheDep = ...,

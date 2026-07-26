@@ -2,6 +2,7 @@
 GET /api/v1/sentiment                  — all-teams news sentiment aggregate
 GET /api/v1/teams/{team_id}/sentiment  — single-team sentiment with per-article breakdown
 """
+
 from __future__ import annotations
 
 from typing import Annotated

@@ -32,13 +32,14 @@ _TZ = timezone.utc
 
 # ── FakeCache ─────────────────────────────────────────────────────────────────
 
+
 class FakeCache:
     """In-memory cache with observability for test assertions."""
 
     def __init__(self, *, fail: bool = False) -> None:
         self._store: dict[str, Any] = {}
         self.fail = fail
-        self.gets: list[tuple[str, str]] = []   # (key, "hit"|"miss")
+        self.gets: list[tuple[str, str]] = []  # (key, "hit"|"miss")
         self.sets: list[str] = []
         self.deletes: list[str] = []
 
@@ -67,6 +68,7 @@ class FakeCache:
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
+
 
 @pytest_asyncio.fixture
 async def cached_client(
@@ -110,6 +112,7 @@ async def failing_client(
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+
 def _team(name: str, code: str) -> Team:
     return Team(
         name=name,
@@ -143,6 +146,7 @@ async def _seed(db: AsyncSession) -> tuple[int, int]:
 # ═════════════════════════════════════════════════════════════════════════════
 # CacheService unit tests (mocked Redis)
 # ═════════════════════════════════════════════════════════════════════════════
+
 
 async def test_cache_service_get_hit() -> None:
     payload = {"id": 1, "name": "Brazil"}
@@ -216,6 +220,7 @@ async def test_cache_service_delete_redis_error_does_not_raise() -> None:
 # Key builder tests
 # ═════════════════════════════════════════════════════════════════════════════
 
+
 def test_key_team_list_includes_pagination() -> None:
     assert key_team_list(10, 20) == "cupcast:teams:list:10:20"
 
@@ -242,6 +247,7 @@ def test_key_model_prediction_namespaced() -> None:
 # ═════════════════════════════════════════════════════════════════════════════
 # Cache miss → hit via API (FakeCache)
 # ═════════════════════════════════════════════════════════════════════════════
+
 
 async def test_team_get_cache_miss_then_hit(
     cached_client: tuple[AsyncClient, FakeCache], db_session: AsyncSession
@@ -358,6 +364,7 @@ async def test_different_pagination_keys_cached_separately(
 # Prediction summary invalidation
 # ═════════════════════════════════════════════════════════════════════════════
 
+
 async def test_prediction_summary_invalidated_after_submit(
     cached_client: tuple[AsyncClient, FakeCache], db_session: AsyncSession
 ) -> None:
@@ -398,6 +405,7 @@ async def test_prediction_summary_updated_after_cache_invalidation(
 # ═════════════════════════════════════════════════════════════════════════════
 # Redis failure fallback — API must still work
 # ═════════════════════════════════════════════════════════════════════════════
+
 
 async def test_teams_work_when_redis_is_down(
     failing_client: AsyncClient, db_session: AsyncSession
@@ -473,6 +481,7 @@ async def test_prediction_submit_works_when_redis_is_down(
 # ═════════════════════════════════════════════════════════════════════════════
 # Cache correctness — cached data matches live data
 # ═════════════════════════════════════════════════════════════════════════════
+
 
 async def test_cached_team_data_matches_db(
     cached_client: tuple[AsyncClient, FakeCache], db_session: AsyncSession

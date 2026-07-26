@@ -19,11 +19,13 @@ _KICKOFF = datetime(2026, 7, 1, 15, 0, tzinfo=_TZ)
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
+
 def _team(name: str, code: str, group: str = "X") -> Team:
     return Team(name=name, country_code=code, group_name=group, fifa_ranking=50, elo_rating=1800)
 
 
 # ── Team tests ───────────────────────────────────────────────────────────────
+
 
 async def test_team_is_created_with_defaults(db_session: AsyncSession) -> None:
     team = _team("Brazil", "BRA", "A")
@@ -62,6 +64,7 @@ async def test_team_name_is_unique(db_session: AsyncSession) -> None:
 
 
 # ── Match tests ──────────────────────────────────────────────────────────────
+
 
 async def test_match_created_with_two_different_teams(db_session: AsyncSession) -> None:
     home = _team("Brazil", "BRA", "A")
@@ -135,6 +138,7 @@ async def test_match_external_id_is_unique(db_session: AsyncSession) -> None:
 
 # ── Prediction tests ─────────────────────────────────────────────────────────
 
+
 async def test_prediction_is_created(db_session: AsyncSession) -> None:
     home = _team("Brazil", "BRA")
     away = _team("Germany", "GER")
@@ -170,14 +174,20 @@ async def test_one_prediction_per_session_per_match(db_session: AsyncSession) ->
     await db_session.flush()
 
     db_session.add(
-        Prediction(match_id=match.id, session_id="sess-dupe", predicted_outcome=PredictedOutcome.HOME_WIN)
+        Prediction(
+            match_id=match.id, session_id="sess-dupe", predicted_outcome=PredictedOutcome.HOME_WIN
+        )
     )
     await db_session.flush()
 
     with pytest.raises(IntegrityError):
         async with db_session.begin_nested():
             db_session.add(
-                Prediction(match_id=match.id, session_id="sess-dupe", predicted_outcome=PredictedOutcome.DRAW)
+                Prediction(
+                    match_id=match.id,
+                    session_id="sess-dupe",
+                    predicted_outcome=PredictedOutcome.DRAW,
+                )
             )
             await db_session.flush()
 
@@ -192,9 +202,17 @@ async def test_different_sessions_can_predict_same_match(db_session: AsyncSessio
     db_session.add(match)
     await db_session.flush()
 
-    db_session.add_all([
-        Prediction(match_id=match.id, session_id="sess-1", predicted_outcome=PredictedOutcome.HOME_WIN),
-        Prediction(match_id=match.id, session_id="sess-2", predicted_outcome=PredictedOutcome.AWAY_WIN),
-        Prediction(match_id=match.id, session_id="sess-3", predicted_outcome=PredictedOutcome.DRAW),
-    ])
+    db_session.add_all(
+        [
+            Prediction(
+                match_id=match.id, session_id="sess-1", predicted_outcome=PredictedOutcome.HOME_WIN
+            ),
+            Prediction(
+                match_id=match.id, session_id="sess-2", predicted_outcome=PredictedOutcome.AWAY_WIN
+            ),
+            Prediction(
+                match_id=match.id, session_id="sess-3", predicted_outcome=PredictedOutcome.DRAW
+            ),
+        ]
+    )
     await db_session.flush()  # all three should succeed

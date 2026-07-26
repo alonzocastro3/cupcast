@@ -12,16 +12,17 @@ logger = logging.getLogger(__name__)
 
 # ── TTLs (seconds) ────────────────────────────────────────────────────────────
 
-TTL_TEAMS: int = 600           # 10 min
-TTL_MATCHES: int = 120         # 2 min
+TTL_TEAMS: int = 600  # 10 min
+TTL_MATCHES: int = 120  # 2 min
 TTL_MODEL_PREDICTION: int = 300  # 5 min
 TTL_PREDICTION_SUMMARY: int = 30  # 30 sec
-TTL_NEWS: int = 600            # 10 min
-TTL_SENTIMENT: int = 300       # 5 min
-TTL_SIMULATION: int = 300      # 5 min
+TTL_NEWS: int = 600  # 10 min
+TTL_SENTIMENT: int = 300  # 5 min
+TTL_SIMULATION: int = 300  # 5 min
 
 
 # ── Cache key builders ────────────────────────────────────────────────────────
+
 
 def key_team_list(limit: int, offset: int) -> str:
     return f"cupcast:teams:list:{limit}:{offset}"
@@ -55,6 +56,7 @@ def key_prediction_summary(match_id: int) -> str:
 
 def key_news(query: str) -> str:
     import hashlib
+
     digest = hashlib.sha256(query.encode()).hexdigest()[:8]
     return f"cupcast:news:{digest}"
 
@@ -72,6 +74,7 @@ def key_simulation(n: int, seed: int | None) -> str:
 
 
 # ── Service ───────────────────────────────────────────────────────────────────
+
 
 class CacheService:
     """Thin async wrapper around Redis with JSON (de)serialisation.

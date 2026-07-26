@@ -17,6 +17,7 @@ _TZ = timezone.utc
 
 # ── Fixtures / helpers ────────────────────────────────────────────────────────
 
+
 def _team(name: str, code: str, group: str = "A") -> Team:
     return Team(
         name=name,
@@ -37,6 +38,7 @@ def _match(home_id: int, away_id: int, stage: str = "group_a", *, days_offset: i
 
 
 # ── GET /api/v1/teams ─────────────────────────────────────────────────────────
+
 
 async def test_list_teams_empty(api_client: AsyncClient) -> None:
     resp = await api_client.get("/api/v1/teams")
@@ -59,7 +61,9 @@ async def test_list_teams_returns_all(api_client: AsyncClient, db_session: Async
     assert len(body["items"]) == 2
 
 
-async def test_list_teams_pagination_limit(api_client: AsyncClient, db_session: AsyncSession) -> None:
+async def test_list_teams_pagination_limit(
+    api_client: AsyncClient, db_session: AsyncSession
+) -> None:
     db_session.add_all([_team("Brazil", "BRA"), _team("Germany", "GER"), _team("France", "FRA")])
     await db_session.flush()
 
@@ -72,7 +76,9 @@ async def test_list_teams_pagination_limit(api_client: AsyncClient, db_session: 
     assert body["offset"] == 0
 
 
-async def test_list_teams_pagination_offset(api_client: AsyncClient, db_session: AsyncSession) -> None:
+async def test_list_teams_pagination_offset(
+    api_client: AsyncClient, db_session: AsyncSession
+) -> None:
     db_session.add_all([_team("Brazil", "BRA"), _team("Germany", "GER"), _team("France", "FRA")])
     await db_session.flush()
 
@@ -88,6 +94,7 @@ async def test_list_teams_limit_cannot_exceed_100(api_client: AsyncClient) -> No
 
 
 # ── GET /api/v1/teams/{id} ────────────────────────────────────────────────────
+
 
 async def test_get_team_success(api_client: AsyncClient, db_session: AsyncSession) -> None:
     team = _team("Brazil", "BRA")
@@ -111,6 +118,7 @@ async def test_get_team_not_found(api_client: AsyncClient) -> None:
 
 
 # ── GET /api/v1/matches ───────────────────────────────────────────────────────
+
 
 async def test_list_matches_empty(api_client: AsyncClient) -> None:
     resp = await api_client.get("/api/v1/matches")
@@ -136,7 +144,9 @@ async def test_list_matches_returns_all(api_client: AsyncClient, db_session: Asy
     assert body["items"][0]["status"] == "scheduled"
 
 
-async def test_list_matches_filter_by_status(api_client: AsyncClient, db_session: AsyncSession) -> None:
+async def test_list_matches_filter_by_status(
+    api_client: AsyncClient, db_session: AsyncSession
+) -> None:
     home = _team("Brazil", "BRA")
     away = _team("Germany", "GER")
     db_session.add_all([home, away])
@@ -159,16 +169,20 @@ async def test_list_matches_filter_by_status(api_client: AsyncClient, db_session
     assert body["items"][0]["status"] == "live"
 
 
-async def test_list_matches_filter_by_stage(api_client: AsyncClient, db_session: AsyncSession) -> None:
+async def test_list_matches_filter_by_stage(
+    api_client: AsyncClient, db_session: AsyncSession
+) -> None:
     home = _team("Brazil", "BRA")
     away = _team("Germany", "GER")
     db_session.add_all([home, away])
     await db_session.flush()
 
-    db_session.add_all([
-        _match(home.id, away.id, stage="group_a", days_offset=0),
-        _match(home.id, away.id, stage="final", days_offset=1),
-    ])
+    db_session.add_all(
+        [
+            _match(home.id, away.id, stage="group_a", days_offset=0),
+            _match(home.id, away.id, stage="final", days_offset=1),
+        ]
+    )
     await db_session.flush()
 
     resp = await api_client.get("/api/v1/matches?stage=final")
@@ -177,7 +191,9 @@ async def test_list_matches_filter_by_stage(api_client: AsyncClient, db_session:
     assert body["items"][0]["stage"] == "final"
 
 
-async def test_list_matches_filter_by_team_id(api_client: AsyncClient, db_session: AsyncSession) -> None:
+async def test_list_matches_filter_by_team_id(
+    api_client: AsyncClient, db_session: AsyncSession
+) -> None:
     brazil = _team("Brazil", "BRA")
     germany = _team("Germany", "GER")
     france = _team("France", "FRA")
@@ -197,7 +213,9 @@ async def test_list_matches_filter_by_team_id(api_client: AsyncClient, db_sessio
     assert item["home_team_id"] == brazil.id or item["away_team_id"] == brazil.id
 
 
-async def test_list_matches_filter_team_as_away(api_client: AsyncClient, db_session: AsyncSession) -> None:
+async def test_list_matches_filter_team_as_away(
+    api_client: AsyncClient, db_session: AsyncSession
+) -> None:
     home = _team("Brazil", "BRA")
     away = _team("Germany", "GER")
     db_session.add_all([home, away])
@@ -234,6 +252,7 @@ async def test_list_matches_pagination(api_client: AsyncClient, db_session: Asyn
 
 # ── GET /api/v1/matches/{id} ──────────────────────────────────────────────────
 
+
 async def test_get_match_success(api_client: AsyncClient, db_session: AsyncSession) -> None:
     home = _team("Brazil", "BRA")
     away = _team("Germany", "GER")
@@ -260,6 +279,7 @@ async def test_get_match_not_found(api_client: AsyncClient) -> None:
 
 
 # ── GET /api/v1/matches/{id}/prediction-summary ───────────────────────────────
+
 
 async def test_prediction_summary_no_predictions(
     api_client: AsyncClient, db_session: AsyncSession
@@ -295,11 +315,17 @@ async def test_prediction_summary_with_predictions(
     db_session.add(match)
     await db_session.flush()
 
-    db_session.add_all([
-        Prediction(match_id=match.id, session_id="s1", predicted_outcome=PredictedOutcome.HOME_WIN),
-        Prediction(match_id=match.id, session_id="s2", predicted_outcome=PredictedOutcome.HOME_WIN),
-        Prediction(match_id=match.id, session_id="s3", predicted_outcome=PredictedOutcome.DRAW),
-    ])
+    db_session.add_all(
+        [
+            Prediction(
+                match_id=match.id, session_id="s1", predicted_outcome=PredictedOutcome.HOME_WIN
+            ),
+            Prediction(
+                match_id=match.id, session_id="s2", predicted_outcome=PredictedOutcome.HOME_WIN
+            ),
+            Prediction(match_id=match.id, session_id="s3", predicted_outcome=PredictedOutcome.DRAW),
+        ]
+    )
     await db_session.flush()
 
     resp = await api_client.get(f"/api/v1/matches/{match.id}/prediction-summary")
@@ -326,11 +352,17 @@ async def test_prediction_summary_percentages_sum_to_100(
     db_session.add(match)
     await db_session.flush()
 
-    db_session.add_all([
-        Prediction(match_id=match.id, session_id="s1", predicted_outcome=PredictedOutcome.HOME_WIN),
-        Prediction(match_id=match.id, session_id="s2", predicted_outcome=PredictedOutcome.DRAW),
-        Prediction(match_id=match.id, session_id="s3", predicted_outcome=PredictedOutcome.AWAY_WIN),
-    ])
+    db_session.add_all(
+        [
+            Prediction(
+                match_id=match.id, session_id="s1", predicted_outcome=PredictedOutcome.HOME_WIN
+            ),
+            Prediction(match_id=match.id, session_id="s2", predicted_outcome=PredictedOutcome.DRAW),
+            Prediction(
+                match_id=match.id, session_id="s3", predicted_outcome=PredictedOutcome.AWAY_WIN
+            ),
+        ]
+    )
     await db_session.flush()
 
     resp = await api_client.get(f"/api/v1/matches/{match.id}/prediction-summary")

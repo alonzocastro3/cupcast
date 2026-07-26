@@ -14,6 +14,7 @@ Covers:
 - Group enrichment from fixture stage slugs
 - Provider timeout exception type
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -40,6 +41,7 @@ _TZ = timezone.utc
 
 # ── Mock provider ─────────────────────────────────────────────────────────────
 
+
 class MockProvider(FootballDataProvider):
     def __init__(
         self,
@@ -65,6 +67,7 @@ class MockProvider(FootballDataProvider):
 
 
 # ── Sample data factories ─────────────────────────────────────────────────────
+
 
 def _team(
     ext_id: str = "1",
@@ -101,6 +104,7 @@ def _fixture(
 
 # ── Pure-unit tests (no DB) ───────────────────────────────────────────────────
 
+
 def test_sync_result_addition():
     a = SyncResult(inserted=1, updated=2, skipped=3, failed=4)
     b = SyncResult(inserted=10, updated=20, skipped=30, failed=40)
@@ -120,6 +124,7 @@ def test_sync_result_total():
 def test_parse_status_valid():
     svc = IngestionService.__new__(IngestionService)
     from app.enums import MatchStatus
+
     assert svc._parse_status("scheduled") == MatchStatus.SCHEDULED
     assert svc._parse_status("live") == MatchStatus.LIVE
     assert svc._parse_status("finished") == MatchStatus.FINISHED
@@ -129,6 +134,7 @@ def test_parse_status_valid():
 def test_parse_status_unknown_falls_back_to_scheduled():
     svc = IngestionService.__new__(IngestionService)
     from app.enums import MatchStatus
+
     result = svc._parse_status("NONSENSE_STATUS")
     assert result == MatchStatus.SCHEDULED
 
@@ -224,6 +230,7 @@ def test_provider_timeout_is_provider_error():
 
 
 # ── DB integration tests ──────────────────────────────────────────────────────
+
 
 async def test_sync_teams_inserts_new(db_session):
     svc = IngestionService(db_session)

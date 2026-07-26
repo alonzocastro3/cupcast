@@ -13,6 +13,7 @@ Design decisions:
 - When FOOTBALL_API_KEY is absent the scheduler still runs, writes the
   health file, and waits for the key to appear without exiting.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -117,9 +118,7 @@ class SyncScheduler:
             )
             return _TickResult(skipped_no_key=True)
 
-        logger.info(
-            "Sync starting — tournament=%s", settings.football_tournament_id
-        )
+        logger.info("Sync starting — tournament=%s", settings.football_tournament_id)
 
         try:
             async with advisory_lock(self._engine, self._lock_key) as acquired:

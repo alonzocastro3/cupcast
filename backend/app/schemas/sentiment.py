@@ -16,12 +16,16 @@ class ArticleSentimentRead(BaseModel):
     article_id: str
     title: str
     score: float = Field(
-        ..., ge=-1.0, le=1.0,
+        ...,
+        ge=-1.0,
+        le=1.0,
         description="Compound sentiment score (-1 most negative, 1 most positive)",
     )
     label: str = Field(..., description="positive | neutral | negative")
     confidence: float = Field(
-        ..., ge=0.0, le=1.0,
+        ...,
+        ge=0.0,
+        le=1.0,
         description="How strongly the text signals a non-neutral sentiment",
     )
 
@@ -35,7 +39,9 @@ class TeamSentimentRead(BaseModel):
     average_score: float = Field(..., ge=-1.0, le=1.0)
     label: str
     confidence: float = Field(
-        ..., ge=0.0, le=1.0,
+        ...,
+        ge=0.0,
+        le=1.0,
         description="Blend of article-count coverage and signal clarity",
     )
     articles: list[ArticleSentimentRead] = Field(default_factory=list)

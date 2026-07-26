@@ -26,9 +26,7 @@ class MatchRepository:
         if stage is not None:
             conditions.append(Match.stage == stage)
         if team_id is not None:
-            conditions.append(
-                or_(Match.home_team_id == team_id, Match.away_team_id == team_id)
-            )
+            conditions.append(or_(Match.home_team_id == team_id, Match.away_team_id == team_id))
         return conditions
 
     # ── Public methods ────────────────────────────────────────────────────────
@@ -42,13 +40,7 @@ class MatchRepository:
         team_id: int | None = None,
     ) -> list[Match]:
         conditions = self._filters(status, stage, team_id)
-        q = (
-            select(Match)
-            .where(*conditions)
-            .order_by(Match.kickoff_at)
-            .limit(limit)
-            .offset(offset)
-        )
+        q = select(Match).where(*conditions).order_by(Match.kickoff_at).limit(limit).offset(offset)
         rows = await self.session.execute(q)
         return list(rows.scalars().all())
 

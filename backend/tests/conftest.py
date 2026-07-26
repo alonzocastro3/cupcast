@@ -55,6 +55,7 @@ async def _ensure_test_db() -> None:
 
 # ── No-op cache (used by existing fixtures to prevent Redis state leakage) ────
 
+
 class _NoOpCache:
     """Drop-in for CacheService that never reads or writes Redis."""
 
@@ -70,6 +71,7 @@ class _NoOpCache:
 
 # ── HTTP client (hits live cupcast DB — used only for /health) ────────────────
 
+
 @pytest_asyncio.fixture
 async def client() -> AsyncGenerator[AsyncClient, None]:
     async with AsyncClient(transport=ASGITransport(app=fastapi_app), base_url="http://test") as ac:
@@ -77,6 +79,7 @@ async def client() -> AsyncGenerator[AsyncClient, None]:
 
 
 # ── Database ─────────────────────────────────────────────────────────────────
+
 
 async def _drop_enum_types(conn) -> None:
     """Drop PostgreSQL enum types that SQLAlchemy's drop_all may leave behind."""
@@ -110,6 +113,7 @@ async def db_session(test_engine) -> AsyncGenerator[AsyncSession, None]:
 
 
 # ── API client wired to test DB + no-op cache ─────────────────────────────────
+
 
 @pytest_asyncio.fixture
 async def api_client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:

@@ -28,10 +28,10 @@ async def test_seed_creates_two_groups(db_session: AsyncSession) -> None:
     await seed(db_session)
 
     groups = (
-        await db_session.execute(
-            select(Team.group_name).distinct().order_by(Team.group_name)
-        )
-    ).scalars().all()
+        (await db_session.execute(select(Team.group_name).distinct().order_by(Team.group_name)))
+        .scalars()
+        .all()
+    )
     assert sorted(groups) == ["A", "B"]
 
 
@@ -66,9 +66,7 @@ async def test_seed_teams_have_valid_stats(db_session: AsyncSession) -> None:
 async def test_seed_matches_reference_valid_teams(db_session: AsyncSession) -> None:
     await seed(db_session)
 
-    team_ids = set(
-        (await db_session.execute(select(Team.id))).scalars().all()
-    )
+    team_ids = set((await db_session.execute(select(Team.id))).scalars().all())
     matches = (await db_session.execute(select(Match))).scalars().all()
 
     for match in matches:

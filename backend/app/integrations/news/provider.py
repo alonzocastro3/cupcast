@@ -13,6 +13,7 @@ the 'content' field is deliberately ignored because NewsAPI truncates it
 with '[+N chars]' which is not useful and may contain partial copyrighted
 text.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -79,18 +80,14 @@ class NewsApiOrgProvider(NewsProvider):
                 continue
 
             if resp.status_code in (401, 403):
-                raise NewsProviderAuthError(
-                    f"Auth failure (HTTP {resp.status_code}): {url}"
-                )
+                raise NewsProviderAuthError(f"Auth failure (HTTP {resp.status_code}): {url}")
             if resp.status_code == 429:
                 last_exc = NewsProviderRateLimitError(f"Rate limited: {url}")
                 logger.warning("Rate limited on attempt %d for %s", attempt + 1, path)
                 continue
             if resp.status_code in _RETRYABLE_STATUSES:
                 last_exc = NewsProviderError(f"HTTP {resp.status_code}: {url}")
-                logger.warning(
-                    "HTTP %d on attempt %d for %s", resp.status_code, attempt + 1, path
-                )
+                logger.warning("HTTP %d on attempt %d for %s", resp.status_code, attempt + 1, path)
                 continue
             if not resp.is_success:
                 raise NewsProviderError(f"HTTP {resp.status_code}: {url}")
@@ -137,9 +134,7 @@ class NewsApiOrgProvider(NewsProvider):
             published_raw = item.get("publishedAt") or ""
 
             try:
-                published_at = datetime.fromisoformat(
-                    published_raw.replace("Z", "+00:00")
-                )
+                published_at = datetime.fromisoformat(published_raw.replace("Z", "+00:00"))
             except (ValueError, AttributeError):
                 logger.debug("Skipping article with bad publishedAt: %r", published_raw)
                 continue

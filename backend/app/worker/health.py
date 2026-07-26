@@ -8,6 +8,7 @@ and see the outcome of the last sync.
 Docker healthcheck reads this file and exits non-zero if checked_at is
 older than 2 × sync_interval_seconds (i.e. the worker missed two cycles).
 """
+
 from __future__ import annotations
 
 import json

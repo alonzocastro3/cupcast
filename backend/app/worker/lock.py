@@ -12,6 +12,7 @@ Usage::
             return  # another worker is running — skip this cycle
         ...         # do work while holding the lock
 """
+
 from __future__ import annotations
 
 from collections.abc import AsyncGenerator

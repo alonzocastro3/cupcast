@@ -8,6 +8,7 @@ External providers (NewsAPI, football-data.org) are intentionally excluded
 from the readiness check — their unavailability degrades features but does not
 prevent the API from serving traffic.
 """
+
 from __future__ import annotations
 
 import logging

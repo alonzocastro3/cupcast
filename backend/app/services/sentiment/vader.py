@@ -1,4 +1,5 @@
 """VADER-based sentiment analyzer — deterministic, no network required."""
+
 from __future__ import annotations
 
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer

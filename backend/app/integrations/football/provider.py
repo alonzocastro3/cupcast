@@ -10,6 +10,7 @@ Configuration (all via environment variables, never in code):
 Retries with exponential backoff (1s, 2s, 4s) on timeouts, 5xx, and 429.
 Auth errors (401/403) raise immediately without retrying.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -127,9 +128,7 @@ class FootballDataOrgProvider(FootballDataProvider):
 
             if resp.status_code in _RETRYABLE_STATUSES:
                 last_exc = ProviderError(f"HTTP {resp.status_code}: {url}")
-                logger.warning(
-                    "HTTP %d on attempt %d for %s", resp.status_code, attempt + 1, path
-                )
+                logger.warning("HTTP %d on attempt %d for %s", resp.status_code, attempt + 1, path)
                 continue
 
             if not resp.is_success:
@@ -172,9 +171,7 @@ class FootballDataOrgProvider(FootballDataProvider):
                     external_id=str(item["id"]),
                     home_team_external_id=str(item["homeTeam"]["id"]),
                     away_team_external_id=str(item["awayTeam"]["id"]),
-                    kickoff_at=datetime.fromisoformat(
-                        item["utcDate"].replace("Z", "+00:00")
-                    ),
+                    kickoff_at=datetime.fromisoformat(item["utcDate"].replace("Z", "+00:00")),
                     status=_STATUS_MAP.get(item.get("status", "SCHEDULED"), "scheduled"),
                     stage=_parse_stage(item.get("stage"), item.get("group")),
                     venue=item.get("venue"),

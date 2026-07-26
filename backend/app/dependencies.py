@@ -16,6 +16,7 @@ SessionDep = Annotated[AsyncSession, Depends(get_db)]
 
 # ── Cache ─────────────────────────────────────────────────────────────────────
 
+
 def get_cache_service() -> CacheService:
     return CacheService(redis_client)
 
@@ -24,6 +25,7 @@ CacheDep = Annotated[CacheService, Depends(get_cache_service)]
 
 
 # ── Pagination ────────────────────────────────────────────────────────────────
+
 
 class Pagination:
     def __init__(

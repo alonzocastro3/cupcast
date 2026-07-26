@@ -12,12 +12,12 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class TeamFeatures:
-    attacking: float   # goals_for / (goals_for + goals_against), default 0.5
-    defensive: float   # 1 - goals_against / (goals_for + goals_against), default 0.5
-    ranking: float     # normalized FIFA ranking (lower rank → higher score)
-    elo: float         # normalized Elo (sigmoid-scaled around 1500)
-    form: float        # recent_form_score clamped to [0, 1]
-    win_rate: float    # wins / (wins + draws + losses), default 0
+    attacking: float  # goals_for / (goals_for + goals_against), default 0.5
+    defensive: float  # 1 - goals_against / (goals_for + goals_against), default 0.5
+    ranking: float  # normalized FIFA ranking (lower rank → higher score)
+    elo: float  # normalized Elo (sigmoid-scaled around 1500)
+    form: float  # recent_form_score clamped to [0, 1]
+    win_rate: float  # wins / (wins + draws + losses), default 0
 
 
 def extract(team: Team) -> TeamFeatures:

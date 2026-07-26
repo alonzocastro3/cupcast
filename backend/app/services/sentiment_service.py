@@ -15,6 +15,7 @@ Confidence formula per team:
 
 This blends "do we have enough data?" with "is the data decisive?"
 """
+
 from __future__ import annotations
 
 import logging
@@ -130,8 +131,7 @@ class SentimentService:
                 team_buckets.setdefault(code, []).append(scored)
 
         teams = [
-            _build_team_sentiment(code, scored)
-            for code, scored in sorted(team_buckets.items())
+            _build_team_sentiment(code, scored) for code, scored in sorted(team_buckets.items())
         ]
         # Strip article lists for the all-teams response to keep payload small
         teams_slim = [t.model_copy(update={"articles": []}) for t in teams]

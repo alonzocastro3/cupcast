@@ -18,6 +18,7 @@ Documented limitations
 - For a 2-group bracket there is no separate quarterfinal round; group_advance,
   quarterfinal, and semifinal probabilities are therefore equivalent.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -146,7 +147,7 @@ def _simulate_knockout(
 
 @dataclass
 class _SimResult:
-    advanced: set[int] = field(default_factory=set)   # team ids surviving group stage
+    advanced: set[int] = field(default_factory=set)  # team ids surviving group stage
     finalists: set[int] = field(default_factory=set)  # team ids reaching the final
     champion: int | None = None
 

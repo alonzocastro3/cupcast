@@ -9,6 +9,7 @@ Design:
 - Stat fields are only overwritten when the incoming value is non-default,
   preserving hand-curated seed data when the API returns zeros.
 """
+
 from __future__ import annotations
 
 import logging
@@ -124,8 +125,7 @@ class IngestionService:
 
                 if home_id is None or away_id is None:
                     logger.warning(
-                        "Skipping fixture ext_id=%s: team not found "
-                        "(home_ext=%s away_ext=%s)",
+                        "Skipping fixture ext_id=%s: team not found (home_ext=%s away_ext=%s)",
                         raw.external_id,
                         raw.home_team_external_id,
                         raw.away_team_external_id,
@@ -208,21 +208,15 @@ class IngestionService:
 
     async def _find_team(self, external_id: str, country_code: str) -> Team | None:
         if external_id:
-            r = await self._session.execute(
-                select(Team).where(Team.external_id == external_id)
-            )
+            r = await self._session.execute(select(Team).where(Team.external_id == external_id))
             team = r.scalar_one_or_none()
             if team is not None:
                 return team
-        r = await self._session.execute(
-            select(Team).where(Team.country_code == country_code)
-        )
+        r = await self._session.execute(select(Team).where(Team.country_code == country_code))
         return r.scalar_one_or_none()
 
     async def _find_match(self, external_id: str) -> Match | None:
-        r = await self._session.execute(
-            select(Match).where(Match.external_id == external_id)
-        )
+        r = await self._session.execute(select(Match).where(Match.external_id == external_id))
         return r.scalar_one_or_none()
 
     async def _build_team_ext_id_map(self) -> dict[str, int]:

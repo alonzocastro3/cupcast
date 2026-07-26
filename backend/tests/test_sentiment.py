@@ -6,6 +6,7 @@ Tests cover:
 - SentimentService: aggregation, team filter, cache hit, empty articles
 - API endpoints: GET /api/v1/sentiment and GET /api/v1/teams/{team_id}/sentiment
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -31,6 +32,7 @@ _TZ = timezone.utc
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
 
 def _article(
     title: str,
@@ -94,6 +96,7 @@ class _ConstantAnalyzer(SentimentAnalyzer):
 
 
 # ── VaderSentimentAnalyzer unit tests ─────────────────────────────────────────
+
 
 def test_vader_positive_headline():
     analyzer = VaderSentimentAnalyzer()
@@ -179,6 +182,7 @@ def test_vader_confidence_equals_abs_score():
 
 # ── Sentiment helper unit tests ───────────────────────────────────────────────
 
+
 def test_label_thresholds():
     assert _label(0.5) == "positive"
     assert _label(0.05) == "positive"
@@ -207,6 +211,7 @@ def test_aggregate_confidence_bounded():
 
 # ── SentimentService unit tests ───────────────────────────────────────────────
 
+
 @pytest.mark.asyncio
 async def test_service_aggregates_by_team():
     articles = [
@@ -215,7 +220,9 @@ async def test_service_aggregates_by_team():
         _article("Brazil and France tied", ["BRA", "FRA"], article_id="a3", url="https://c.com/3"),
     ]
     news = _MockNewsService(articles)
-    service = SentimentService(news_service=news, analyzer=VaderSentimentAnalyzer(), cache=_InMemoryCache())
+    service = SentimentService(
+        news_service=news, analyzer=VaderSentimentAnalyzer(), cache=_InMemoryCache()
+    )
     teams, meta = await service.get_all_teams_sentiment()
     codes = {t.team_code for t in teams}
     assert "BRA" in codes
@@ -225,7 +232,9 @@ async def test_service_aggregates_by_team():
 @pytest.mark.asyncio
 async def test_service_team_sentiment_with_articles():
     articles = [
-        _article("Brazil wins spectacular victory!", ["BRA"], article_id="a1", url="https://a.com/1"),
+        _article(
+            "Brazil wins spectacular victory!", ["BRA"], article_id="a1", url="https://a.com/1"
+        ),
     ]
     news = _MockNewsService(articles)
     service = SentimentService(
@@ -322,8 +331,11 @@ async def test_service_team_includes_article_list():
 async def test_service_uses_summary_in_analysis():
     negative_summary = "Terrible, crushing, catastrophic defeat and humiliation for the squad"
     article = _article(
-        "Match report", ["BRA"], summary=negative_summary,
-        article_id="a1", url="https://a.com/1",
+        "Match report",
+        ["BRA"],
+        summary=negative_summary,
+        article_id="a1",
+        url="https://a.com/1",
     )
     news = _MockNewsService([article])
     service = SentimentService(
@@ -365,6 +377,7 @@ async def test_service_constant_analyzer_negative():
 
 
 # ── API endpoint tests ────────────────────────────────────────────────────────
+
 
 class _MockSentimentService:
     def __init__(self) -> None:

@@ -19,6 +19,7 @@ _TZ = timezone.utc
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+
 def _make_team(**kwargs) -> Team:
     defaults = dict(
         name="TestTeam",
@@ -67,6 +68,7 @@ def _db_match(home_id: int, away_id: int) -> Match:
 
 # ── Feature extraction ────────────────────────────────────────────────────────
 
+
 def test_features_attacking_defensive_balanced() -> None:
     team = _make_team(goals_for=10, goals_against=10)
     f = extract(team)
@@ -105,6 +107,7 @@ def test_features_elo_midpoint_near_half() -> None:
 
 
 # ── Probabilities ─────────────────────────────────────────────────────────────
+
 
 def test_probabilities_sum_to_one() -> None:
     home = _make_team(name="Home")
@@ -185,6 +188,7 @@ def test_model_predictor_class_consistent() -> None:
 
 # ── API integration ───────────────────────────────────────────────────────────
 
+
 async def test_model_prediction_not_found(api_client: AsyncClient) -> None:
     resp = await api_client.get("/api/v1/matches/99999/model-prediction")
     assert resp.status_code == 404
@@ -218,11 +222,7 @@ async def test_model_prediction_returns_valid_response(
     assert "explanation" in body
     assert "model_version" in body
 
-    total = (
-        body["home_win_probability"]
-        + body["draw_probability"]
-        + body["away_win_probability"]
-    )
+    total = body["home_win_probability"] + body["draw_probability"] + body["away_win_probability"]
     assert abs(total - 1.0) < 1e-4
     assert 0.0 <= body["confidence"] <= 1.0
 

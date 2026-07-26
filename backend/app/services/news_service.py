@@ -24,6 +24,7 @@ Team detection:
   - Scans title + summary for known team name variants
   - Returns sorted list of ISO 3-letter country codes
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -41,9 +42,22 @@ logger = logging.getLogger(__name__)
 
 _TRACKING_PARAMS = frozenset(
     {
-        "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
-        "utm_id", "fbclid", "gclid", "msclkid", "ref", "source", "share",
-        "via", "mc_cid", "mc_eid", "_ga",
+        "utm_source",
+        "utm_medium",
+        "utm_campaign",
+        "utm_term",
+        "utm_content",
+        "utm_id",
+        "fbclid",
+        "gclid",
+        "msclkid",
+        "ref",
+        "source",
+        "share",
+        "via",
+        "mc_cid",
+        "mc_eid",
+        "_ga",
     }
 )
 
@@ -53,45 +67,77 @@ _TRACKING_PARAMS = frozenset(
 
 _TEAM_ALIASES: list[tuple[str, str]] = [
     # Group A (seed data)
-    ("brazil", "BRA"), ("seleção", "BRA"), ("canarinha", "BRA"),
-    ("france", "FRA"), ("les bleus", "FRA"),
-    ("spain", "ESP"), ("la roja", "ESP"),
-    ("germany", "GER"), ("die mannschaft", "GER"),
+    ("brazil", "BRA"),
+    ("seleção", "BRA"),
+    ("canarinha", "BRA"),
+    ("france", "FRA"),
+    ("les bleus", "FRA"),
+    ("spain", "ESP"),
+    ("la roja", "ESP"),
+    ("germany", "GER"),
+    ("die mannschaft", "GER"),
     # Group B (seed data)
-    ("argentina", "ARG"), ("albiceleste", "ARG"),
-    ("england", "ENG"), ("three lions", "ENG"),
-    ("portugal", "POR"), ("seleção das quinas", "POR"),
-    ("netherlands", "NED"), ("holland", "NED"),
+    ("argentina", "ARG"),
+    ("albiceleste", "ARG"),
+    ("england", "ENG"),
+    ("three lions", "ENG"),
+    ("portugal", "POR"),
+    ("seleção das quinas", "POR"),
+    ("netherlands", "NED"),
+    ("holland", "NED"),
     # Other common WC nations
-    ("united states", "USA"), ("usmnt", "USA"), ("team usa", "USA"),
-    ("mexico", "MEX"), ("el tri", "MEX"),
-    ("japan", "JPN"), ("samurai blue", "JPN"),
-    ("morocco", "MAR"), ("atlas lions", "MAR"),
-    ("senegal", "SEN"), ("lions of teranga", "SEN"),
-    ("nigeria", "NGA"), ("super eagles", "NGA"),
-    ("colombia", "COL"), ("los cafeteros", "COL"),
-    ("uruguay", "URU"), ("la celeste", "URU"),
-    ("croatia", "CRO"), ("vatreni", "CRO"),
-    ("denmark", "DEN"), ("danish dynamite", "DEN"),
-    ("switzerland", "SUI"), ("nati", "SUI"),
-    ("australia", "AUS"), ("socceroos", "AUS"),
+    ("united states", "USA"),
+    ("usmnt", "USA"),
+    ("team usa", "USA"),
+    ("mexico", "MEX"),
+    ("el tri", "MEX"),
+    ("japan", "JPN"),
+    ("samurai blue", "JPN"),
+    ("morocco", "MAR"),
+    ("atlas lions", "MAR"),
+    ("senegal", "SEN"),
+    ("lions of teranga", "SEN"),
+    ("nigeria", "NGA"),
+    ("super eagles", "NGA"),
+    ("colombia", "COL"),
+    ("los cafeteros", "COL"),
+    ("uruguay", "URU"),
+    ("la celeste", "URU"),
+    ("croatia", "CRO"),
+    ("vatreni", "CRO"),
+    ("denmark", "DEN"),
+    ("danish dynamite", "DEN"),
+    ("switzerland", "SUI"),
+    ("nati", "SUI"),
+    ("australia", "AUS"),
+    ("socceroos", "AUS"),
     ("south korea", "KOR"),
-    ("iran", "IRN"), ("team melli", "IRN"),
-    ("ecuador", "ECU"), ("la tri", "ECU"),
+    ("iran", "IRN"),
+    ("team melli", "IRN"),
+    ("ecuador", "ECU"),
+    ("la tri", "ECU"),
     ("saudi arabia", "KSA"),
-    ("ghana", "GHA"), ("black stars", "GHA"),
-    ("cameroon", "CMR"), ("indomitable lions", "CMR"),
-    ("canada", "CAN"), ("canucks", "CAN"),
-    ("belgium", "BEL"), ("red devils", "BEL"),
-    ("poland", "POL"), ("biało-czerwoni", "POL"),
-    ("turkey", "TUR"), ("crescent stars", "TUR"),
+    ("ghana", "GHA"),
+    ("black stars", "GHA"),
+    ("cameroon", "CMR"),
+    ("indomitable lions", "CMR"),
+    ("canada", "CAN"),
+    ("canucks", "CAN"),
+    ("belgium", "BEL"),
+    ("red devils", "BEL"),
+    ("poland", "POL"),
+    ("biało-czerwoni", "POL"),
+    ("turkey", "TUR"),
+    ("crescent stars", "TUR"),
     ("ukraine", "UKR"),
     ("serbia", "SRB"),
     ("austria", "AUT"),
     ("hungary", "HUN"),
-    ("czech republic", "CZE"), ("czechia", "CZE"),
+    ("czech republic", "CZE"),
+    ("czechia", "CZE"),
     ("slovakia", "SVK"),
-    ("wales", "WAL"), ("y dreigiau", "WAL"),
+    ("wales", "WAL"),
+    ("y dreigiau", "WAL"),
     ("scotland", "SCO"),
     ("ireland", "IRL"),
     ("norway", "NOR"),
@@ -110,22 +156,28 @@ _TEAM_ALIASES: list[tuple[str, str]] = [
     ("el salvador", "SLV"),
     ("jamaica", "JAM"),
     ("haiti", "HAI"),
-    ("egypt", "EGY"), ("pharaohs", "EGY"),
-    ("tunisia", "TUN"), ("eagles of carthage", "TUN"),
-    ("algeria", "ALG"), ("desert foxes", "ALG"),
+    ("egypt", "EGY"),
+    ("pharaohs", "EGY"),
+    ("tunisia", "TUN"),
+    ("eagles of carthage", "TUN"),
+    ("algeria", "ALG"),
+    ("desert foxes", "ALG"),
     ("mali", "MLI"),
     ("guinea", "GUI"),
-    ("ivory coast", "CIV"), ("côte d'ivoire", "CIV"),
+    ("ivory coast", "CIV"),
+    ("côte d'ivoire", "CIV"),
     ("cape verde", "CPV"),
     ("zambia", "ZMB"),
     ("china", "CHN"),
     ("indonesia", "IDN"),
     ("iraq", "IRQ"),
-    ("new zealand", "NZL"), ("all whites", "NZL"),
+    ("new zealand", "NZL"),
+    ("all whites", "NZL"),
 ]
 
 
 # ── URL helpers ───────────────────────────────────────────────────────────────
+
 
 def _validate_and_sanitize_url(url: str) -> str | None:
     """
@@ -143,9 +195,7 @@ def _validate_and_sanitize_url(url: str) -> str | None:
             return None
         params = parse_qs(parsed.query, keep_blank_values=False)
         clean = {k: v for k, v in params.items() if k.lower() not in _TRACKING_PARAMS}
-        clean_query = urlencode(
-            {k: v[0] for k, v in sorted(clean.items())}, safe=""
-        )
+        clean_query = urlencode({k: v[0] for k, v in sorted(clean.items())}, safe="")
         return parsed._replace(
             scheme=parsed.scheme.lower(),
             query=clean_query,
@@ -217,6 +267,7 @@ def _deduplicate(raw_articles: list[RawArticle]) -> list[RawArticle]:
 
 # ── Team detection ────────────────────────────────────────────────────────────
 
+
 def _detect_team_codes(title: str, summary: str | None) -> list[str]:
     text = (title + " " + (summary or "")).lower()
     codes: set[str] = set()
@@ -227,6 +278,7 @@ def _detect_team_codes(title: str, summary: str | None) -> list[str]:
 
 
 # ── Service ───────────────────────────────────────────────────────────────────
+
 
 class NewsService:
     """
@@ -273,10 +325,7 @@ class NewsService:
 
         if team_codes:
             upper = [c.upper() for c in team_codes]
-            articles = [
-                a for a in articles
-                if any(code in a.related_team_codes for code in upper)
-            ]
+            articles = [a for a in articles if any(code in a.related_team_codes for code in upper)]
 
         total = len(articles)
         page = articles[offset : offset + limit]
@@ -318,9 +367,7 @@ class NewsService:
                     if article.image_url
                     else None,
                     summary=article.summary,
-                    related_team_codes=_detect_team_codes(
-                        article.title, article.summary
-                    ),
+                    related_team_codes=_detect_team_codes(article.title, article.summary),
                 )
             )
 

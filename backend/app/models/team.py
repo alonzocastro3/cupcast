@@ -24,9 +24,7 @@ class Team(Base):
     recent_form_score: Mapped[float] = mapped_column(
         Float, nullable=False, default=0.0, server_default="0"
     )
-    goals_for: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=0, server_default="0"
-    )
+    goals_for: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     goals_against: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
     )

@@ -14,9 +14,7 @@ _predictor = ModelPredictor()
 
 
 class ModelPredictionService:
-    def __init__(
-        self, match_repo: MatchRepository, cache: CacheService | None = None
-    ) -> None:
+    def __init__(self, match_repo: MatchRepository, cache: CacheService | None = None) -> None:
         self.match_repo = match_repo
         self._cache = cache
 

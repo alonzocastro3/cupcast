@@ -25,8 +25,8 @@ class Settings(BaseSettings):
     # ── Database connection pool ──────────────────────────────────────────────
     database_pool_size: int = 5
     database_pool_max_overflow: int = 10
-    database_pool_timeout: int = 30       # seconds to wait for a connection
-    database_pool_recycle: int = 1800     # recycle connections after 30 min
+    database_pool_timeout: int = 30  # seconds to wait for a connection
+    database_pool_recycle: int = 1800  # recycle connections after 30 min
 
     # ── Redis timeouts ────────────────────────────────────────────────────────
     redis_socket_connect_timeout: int = 5
@@ -50,8 +50,8 @@ class Settings(BaseSettings):
     news_query: str = "FIFA World Cup 2026"
 
     # ── Background worker ─────────────────────────────────────────────────────
-    sync_interval_seconds: int = 900       # 15 minutes
-    sync_lock_key: int = 20261001          # stable advisory lock key
+    sync_interval_seconds: int = 900  # 15 minutes
+    sync_lock_key: int = 20261001  # stable advisory lock key
 
     # ── Validators ────────────────────────────────────────────────────────────
 
@@ -74,13 +74,9 @@ class Settings(BaseSettings):
         if self.environment == "production":
             local = [o for o in self.cors_origins if "localhost" in o or "127.0.0.1" in o]
             if local:
-                raise ValueError(
-                    f"cors_origins contains non-production origins: {local}"
-                )
+                raise ValueError(f"cors_origins contains non-production origins: {local}")
             if self.allowed_hosts == ["*"]:
-                raise ValueError(
-                    "allowed_hosts must be set to specific domains in production"
-                )
+                raise ValueError("allowed_hosts must be set to specific domains in production")
             if self.debug:
                 raise ValueError("debug must be False in production")
         return self

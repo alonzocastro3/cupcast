@@ -5,6 +5,7 @@ object, ready for ingestion by Datadog, Loki, CloudWatch, etc.
 
 In development the format is human-readable plain text.
 """
+
 from __future__ import annotations
 
 import json
@@ -18,10 +19,26 @@ class _JSONFormatter(logging.Formatter):
 
     _SKIP = frozenset(
         {
-            "args", "created", "exc_info", "exc_text", "filename",
-            "funcName", "levelno", "lineno", "message", "module",
-            "msecs", "msg", "pathname", "process", "processName",
-            "relativeCreated", "stack_info", "taskName", "thread", "threadName",
+            "args",
+            "created",
+            "exc_info",
+            "exc_text",
+            "filename",
+            "funcName",
+            "levelno",
+            "lineno",
+            "message",
+            "module",
+            "msecs",
+            "msg",
+            "pathname",
+            "process",
+            "processName",
+            "relativeCreated",
+            "stack_info",
+            "taskName",
+            "thread",
+            "threadName",
         }
     )
 

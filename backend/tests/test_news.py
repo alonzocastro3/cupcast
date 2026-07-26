@@ -7,6 +7,7 @@ interactions are mocked — no HTTP calls are made.
 
 API tests cover: the GET /api/v1/news endpoint with a fully mocked service.
 """
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -34,6 +35,7 @@ _TZ = timezone.utc
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
 
 def _raw(
     title: str = "World Cup 2026 news",
@@ -83,6 +85,7 @@ class _InMemoryCache:
 
 # ── URL validation unit tests ─────────────────────────────────────────────────
 
+
 def test_validate_url_https_passes():
     assert _validate_and_sanitize_url("https://reuters.com/sports/article") is not None
 
@@ -128,6 +131,7 @@ def test_validate_url_drops_fragment():
 
 
 # ── Deduplication unit tests ──────────────────────────────────────────────────
+
 
 def test_url_dedup_key_strips_www():
     assert _url_dedup_key("https://www.bbc.com/sport") == _url_dedup_key("https://bbc.com/sport")
@@ -198,6 +202,7 @@ def test_deduplicate_different_articles_kept():
 
 # ── Team detection unit tests ─────────────────────────────────────────────────
 
+
 def test_detect_brazil_from_title():
     codes = _detect_team_codes("Brazil wins World Cup 2026", None)
     assert "BRA" in codes
@@ -230,6 +235,7 @@ def test_detect_codes_sorted():
 
 
 # ── NewsService unit tests ────────────────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 async def test_service_returns_articles():
@@ -368,6 +374,7 @@ async def test_service_invalid_image_url_becomes_none():
 
 # ── Provider unit tests (NewsApiOrgProvider) ──────────────────────────────────
 
+
 def _mock_httpx_response(payload: dict, status_code: int = 200):
     """Return an AsyncMock that simulates httpx.AsyncClient.get."""
     from unittest.mock import AsyncMock, MagicMock
@@ -376,7 +383,7 @@ def _mock_httpx_response(payload: dict, status_code: int = 200):
 
     response = MagicMock(spec=httpx.Response)
     response.status_code = status_code
-    response.is_success = (200 <= status_code < 300)
+    response.is_success = 200 <= status_code < 300
     response.json.return_value = payload
 
     client_mock = AsyncMock()
@@ -452,6 +459,7 @@ async def test_provider_auth_error_raises(monkeypatch):
 
 
 # ── API endpoint tests ────────────────────────────────────────────────────────
+
 
 def _make_article(title: str, team_codes: list[str]) -> NewsArticle:
     return NewsArticle(

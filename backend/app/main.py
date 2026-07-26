@@ -9,6 +9,7 @@ Middleware order (add_middleware is applied in reverse; last call = outermost):
             CORS           ← handles pre-flight; innermost
               route handler
 """
+
 from __future__ import annotations
 
 import logging
@@ -53,6 +54,7 @@ app.add_middleware(SlowAPIMiddleware)
 # ── Exception handlers ────────────────────────────────────────────────────────
 # Register RateLimitExceeded before the generic Exception handler; Starlette
 # walks exception.__mro__ so the most-specific match is always used first.
+
 
 @app.exception_handler(RateLimitExceeded)
 async def _rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:

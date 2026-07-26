@@ -7,6 +7,7 @@ Covers:
 - Centralized exception handler (no stack-trace leakage)
 - Rate limiting on POST /api/v1/matches/{id}/predictions
 """
+
 from __future__ import annotations
 
 from unittest.mock import AsyncMock, patch
@@ -15,6 +16,7 @@ import pytest
 from httpx import AsyncClient
 
 # ── Security headers ──────────────────────────────────────────────────────────
+
 
 class TestSecurityHeaders:
     @pytest.mark.asyncio
@@ -63,6 +65,7 @@ class TestSecurityHeaders:
 
 # ── Request ID ────────────────────────────────────────────────────────────────
 
+
 class TestRequestID:
     @pytest.mark.asyncio
     async def test_response_has_request_id_header(self, client: AsyncClient) -> None:
@@ -84,6 +87,7 @@ class TestRequestID:
 
 
 # ── Exception handling ────────────────────────────────────────────────────────
+
 
 class TestExceptionHandling:
     @pytest.mark.asyncio
@@ -111,9 +115,7 @@ class TestExceptionHandling:
         assert "RuntimeError" not in body
 
     @pytest.mark.asyncio
-    async def test_error_response_does_not_contain_traceback(
-        self, api_client: AsyncClient
-    ) -> None:
+    async def test_error_response_does_not_contain_traceback(self, api_client: AsyncClient) -> None:
         with patch(
             "app.repositories.team.TeamRepository.list",
             new_callable=AsyncMock,
@@ -146,6 +148,7 @@ class TestExceptionHandling:
 
 
 # ── Rate limiting ─────────────────────────────────────────────────────────────
+
 
 class TestRateLimiting:
     """Rate limiting on POST /api/v1/matches/{id}/predictions.

@@ -17,6 +17,7 @@ Exit codes:
     0 — sync completed (individual record failures are logged, not fatal)
     1 — FOOTBALL_API_KEY not configured
 """
+
 from __future__ import annotations
 
 import asyncio

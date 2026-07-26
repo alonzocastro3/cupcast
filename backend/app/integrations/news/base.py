@@ -5,6 +5,7 @@ Concrete adapters implement NewsProvider.  RawArticle validates external
 API responses before they enter the service layer.  Only metadata fields
 are captured — full article text is never stored.
 """
+
 from __future__ import annotations
 
 import abc
@@ -13,6 +14,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 # ── Exceptions ────────────────────────────────────────────────────────────────
+
 
 class NewsProviderError(Exception):
     """Raised when a news provider call fails for any reason."""
@@ -31,6 +33,7 @@ class NewsProviderAuthError(NewsProviderError):
 
 
 # ── Raw payload schema ────────────────────────────────────────────────────────
+
 
 class RawArticle(BaseModel):
     """
@@ -52,6 +55,7 @@ class RawArticle(BaseModel):
 
 
 # ── Abstract interface ────────────────────────────────────────────────────────
+
 
 class NewsProvider(abc.ABC):
     """

@@ -10,6 +10,7 @@ Tests cover:
 - _run_simulations_sync: probability sanity invariants, determinism
 - GET /api/v1/simulations/tournament: HTTP contract, schema, sanity checks
 """
+
 from __future__ import annotations
 
 import random
@@ -31,6 +32,7 @@ from app.simulation.engine import (
 )
 
 # ── Fixtures ─────────────────────────────────────────────────────────────────
+
 
 def make_team(
     id: int,
@@ -90,6 +92,7 @@ def _all_groups() -> dict:
 
 # ── _sample_outcome ───────────────────────────────────────────────────────────
 
+
 class TestSampleOutcome:
     def test_home_when_random_lt_home_p(self):
         rng = MagicMock()
@@ -120,6 +123,7 @@ class TestSampleOutcome:
 
 
 # ── _sample_goals ─────────────────────────────────────────────────────────────
+
 
 class TestSampleGoals:
     def test_home_win_home_always_greater_than_away(self):
@@ -163,6 +167,7 @@ class TestSampleGoals:
 
 
 # ── _simulate_group ───────────────────────────────────────────────────────────
+
 
 class TestSimulateGroup:
     def test_returns_all_four_teams(self):
@@ -213,6 +218,7 @@ class TestSimulateGroup:
 
 # ── _simulate_knockout ────────────────────────────────────────────────────────
 
+
 class TestSimulateKnockout:
     def test_returns_one_of_two_teams(self):
         a, b = _group_a()[0], _group_a()[1]
@@ -226,8 +232,12 @@ class TestSimulateKnockout:
         assert w1.id == w2.id
 
     def test_strong_team_wins_more_often(self):
-        strong = make_team(1, "STR", "A", elo=2200, ranking=1, wins=10, draws=0, losses=0, gf=30, ga=2)
-        weak = make_team(2, "WEK", "A", elo=1400, ranking=100, wins=0, draws=1, losses=9, gf=3, ga=25)
+        strong = make_team(
+            1, "STR", "A", elo=2200, ranking=1, wins=10, draws=0, losses=0, gf=30, ga=2
+        )
+        weak = make_team(
+            2, "WEK", "A", elo=1400, ranking=100, wins=0, draws=1, losses=9, gf=3, ga=25
+        )
         wins = sum(
             1
             for seed in range(300)
@@ -243,6 +253,7 @@ class TestSimulateKnockout:
 
 
 # ── _simulate_once ────────────────────────────────────────────────────────────
+
 
 class TestSimulateOnce:
     def test_exactly_four_teams_advance(self):
@@ -287,6 +298,7 @@ class TestSimulateOnce:
 
 
 # ── _run_simulations_sync ─────────────────────────────────────────────────────
+
 
 class TestRunSimulationsSync:
     def test_returns_entry_for_every_team(self):
@@ -356,6 +368,7 @@ class TestRunSimulationsSync:
 
 # ── API endpoint ──────────────────────────────────────────────────────────────
 
+
 @pytest_asyncio.fixture
 async def sim_client(api_client: AsyncClient, db_session: AsyncSession):
     """api_client fixture with all 8 seed teams pre-inserted."""
@@ -384,44 +397,32 @@ async def sim_client(api_client: AsyncClient, db_session: AsyncSession):
 class TestTournamentSimulationEndpoint:
     @pytest.mark.asyncio
     async def test_returns_200(self, sim_client):
-        resp = await sim_client.get(
-            "/api/v1/simulations/tournament", params={"seed": 42, "n": 100}
-        )
+        resp = await sim_client.get("/api/v1/simulations/tournament", params={"seed": 42, "n": 100})
         assert resp.status_code == 200
 
     @pytest.mark.asyncio
     async def test_response_has_eight_teams(self, sim_client):
-        resp = await sim_client.get(
-            "/api/v1/simulations/tournament", params={"seed": 42, "n": 100}
-        )
+        resp = await sim_client.get("/api/v1/simulations/tournament", params={"seed": 42, "n": 100})
         assert len(resp.json()["teams"]) == 8
 
     @pytest.mark.asyncio
     async def test_simulation_count_matches_query_param(self, sim_client):
-        resp = await sim_client.get(
-            "/api/v1/simulations/tournament", params={"seed": 1, "n": 200}
-        )
+        resp = await sim_client.get("/api/v1/simulations/tournament", params={"seed": 1, "n": 200})
         assert resp.json()["simulation_count"] == 200
 
     @pytest.mark.asyncio
     async def test_seed_echoed_in_response(self, sim_client):
-        resp = await sim_client.get(
-            "/api/v1/simulations/tournament", params={"seed": 77, "n": 100}
-        )
+        resp = await sim_client.get("/api/v1/simulations/tournament", params={"seed": 77, "n": 100})
         assert resp.json()["random_seed"] == 77
 
     @pytest.mark.asyncio
     async def test_model_version_present(self, sim_client):
-        resp = await sim_client.get(
-            "/api/v1/simulations/tournament", params={"seed": 0, "n": 100}
-        )
+        resp = await sim_client.get("/api/v1/simulations/tournament", params={"seed": 0, "n": 100})
         assert resp.json()["model_version"] == "1.0.0"
 
     @pytest.mark.asyncio
     async def test_all_probabilities_in_unit_interval(self, sim_client):
-        resp = await sim_client.get(
-            "/api/v1/simulations/tournament", params={"seed": 0, "n": 100}
-        )
+        resp = await sim_client.get("/api/v1/simulations/tournament", params={"seed": 0, "n": 100})
         for team in resp.json()["teams"]:
             for field in (
                 "group_advance_probability",
@@ -434,9 +435,7 @@ class TestTournamentSimulationEndpoint:
 
     @pytest.mark.asyncio
     async def test_championship_probs_sum_to_one(self, sim_client):
-        resp = await sim_client.get(
-            "/api/v1/simulations/tournament", params={"seed": 5, "n": 500}
-        )
+        resp = await sim_client.get("/api/v1/simulations/tournament", params={"seed": 5, "n": 500})
         total = sum(t["championship_probability"] for t in resp.json()["teams"])
         assert abs(total - 1.0) < 0.05
 
@@ -449,9 +448,7 @@ class TestTournamentSimulationEndpoint:
 
     @pytest.mark.asyncio
     async def test_metadata_present(self, sim_client):
-        resp = await sim_client.get(
-            "/api/v1/simulations/tournament", params={"seed": 0, "n": 100}
-        )
+        resp = await sim_client.get("/api/v1/simulations/tournament", params={"seed": 0, "n": 100})
         meta = resp.json()["metadata"]
         assert "algorithm" in meta
         assert "limitations" in meta
@@ -469,8 +466,6 @@ class TestTournamentSimulationEndpoint:
 
     @pytest.mark.asyncio
     async def test_teams_sorted_by_championship_prob_desc(self, sim_client):
-        resp = await sim_client.get(
-            "/api/v1/simulations/tournament", params={"seed": 42, "n": 200}
-        )
+        resp = await sim_client.get("/api/v1/simulations/tournament", params={"seed": 42, "n": 200})
         probs = [t["championship_probability"] for t in resp.json()["teams"]]
         assert probs == sorted(probs, reverse=True)
