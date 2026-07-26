@@ -72,7 +72,11 @@ export default async function ForecastPage() {
           Seed{" "}
           <span className="font-mono text-gray-400">{data.random_seed}</span>
         </span>
-        <span>
+        <span className="flex items-center gap-1.5">
+          <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          </span>
           Updated{" "}
           <span className="text-gray-400">
             {updatedDate} at {updatedTime}
@@ -115,7 +119,7 @@ export default async function ForecastPage() {
       )}
 
       {/* ── Methodology disclosure ── */}
-      <section className="rounded-xl border border-gray-800 bg-gray-900 p-5 mb-8">
+      <section id="methodology" className="rounded-xl border border-gray-800 bg-gray-900 p-5 mb-8">
         <details>
           <summary className="flex cursor-pointer items-center justify-between list-none [&::-webkit-details-marker]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-sm">
             <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-widest">

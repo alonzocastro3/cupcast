@@ -9,22 +9,21 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // standalone bundles the minimal Node.js server for Docker production images.
-  // Vercel ignores this setting and uses its own optimised deployment path.
+  // Standalone bundles the minimal Node.js server for Docker production images.
   output: "standalone",
 
+  // Remove the X-Powered-By header.
+  poweredByHeader: false,
+
   // Allowlist of external hostnames that next/image may optimise.
-  // Add domains here rather than using `dangerouslyAllowSVG` or a wildcard.
   images: {
     remotePatterns: [
       {
-        // football-data.org team crest CDN
         protocol: "https",
         hostname: "crests.football-data.org",
         pathname: "/**",
       },
       {
-        // fallback for other football-data.org image sub-domains
         protocol: "https",
         hostname: "**.football-data.org",
         pathname: "/**",
@@ -32,8 +31,6 @@ const nextConfig: NextConfig = {
     ],
   },
 
-  // Apply security headers to every page route.
-  // API routes served by the backend already add these headers via middleware.
   async headers() {
     return [
       {

@@ -83,6 +83,13 @@ export default async function TeamPage({ params }: Props) {
           </div>
           <p className="text-gray-400">{formatStage(team.group_name)}</p>
         </div>
+        <span className="flex items-center gap-1.5 text-xs text-gray-600 mt-1" title={`Data fetched at ${fetchedAt}`}>
+          <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          </span>
+          Live
+        </span>
       </div>
 
       {/* Stat grid */}

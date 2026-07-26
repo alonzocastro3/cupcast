@@ -60,7 +60,7 @@ export default function AboutPage() {
       </div>
 
       {/* Model overview */}
-      <section className="mb-12">
+      <section id="model" className="mb-12">
         <h2 className="text-xl font-bold text-white mb-4">How the model works</h2>
         <div className="space-y-4 text-sm text-gray-400 leading-relaxed">
           <p>
@@ -83,7 +83,7 @@ export default function AboutPage() {
       </section>
 
       {/* Feature table */}
-      <section className="mb-12">
+      <section id="features" className="mb-12">
         <h2 className="text-xl font-bold text-white mb-6">Feature breakdown</h2>
         <div className="space-y-4">
           {features.map(({ icon, title, weight, desc }) => (
@@ -107,7 +107,7 @@ export default function AboutPage() {
       </section>
 
       {/* Formula */}
-      <section className="mb-12">
+      <section id="formula" className="mb-12">
         <h2 className="text-xl font-bold text-white mb-4">Formal expression</h2>
         <div className="rounded-xl border border-gray-800 bg-gray-900 p-5 font-mono text-xs text-gray-300 leading-relaxed overflow-x-auto">
           <p className="text-gray-500 mb-3">{`/* Strength score for each team */`}</p>

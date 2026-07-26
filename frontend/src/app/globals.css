@@ -9,13 +9,37 @@
 
   html {
     scroll-behavior: smooth;
+    background-color: theme("colors.gray.950");
   }
 
   body {
     @apply bg-gray-950 text-white antialiased;
   }
 
+  /* Global focus ring — overridden per-component only when the ring color must differ */
   *:focus-visible {
     @apply outline-none ring-2 ring-emerald-500 ring-offset-2 ring-offset-gray-950;
+  }
+
+  /* Tighten number rendering in data tables */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Reusable section header */
+  .section-label {
+    @apply text-xs font-semibold uppercase tracking-widest text-gray-500;
+  }
+
+  /* Consistent card surface */
+  .card {
+    @apply rounded-xl border border-gray-800 bg-gray-900;
+  }
+
+  /* Pill tag */
+  .tag {
+    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium;
   }
 }

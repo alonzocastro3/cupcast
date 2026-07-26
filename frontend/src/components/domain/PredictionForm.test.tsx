@@ -110,7 +110,7 @@ describe("PredictionForm", () => {
     await user.click(screen.getByRole("button", { name: /submit prediction/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent(/something went wrong/i);
+      expect(screen.getByRole("alert")).toHaveTextContent(/submission failed/i);
     });
   });
 
