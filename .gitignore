@@ -39,3 +39,7 @@ Thumbs.db
 
 # Docker volumes / data
 postgres_data/
+
+# Playwright
+frontend/playwright-results/
+frontend/playwright-report/

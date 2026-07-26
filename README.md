@@ -422,6 +422,8 @@ The worker installs `SIGTERM` and `SIGINT` handlers that call `scheduler.stop()`
 
 ## Running Tests
 
+### Unit / integration tests
+
 Tests run against a separate `cupcast_test` database (created automatically by the test suite).
 
 ```bash
@@ -435,6 +437,31 @@ docker compose exec backend pytest tests/test_seed.py -v
 # Locally (requires Postgres + Redis running)
 cd backend && pytest -v
 ```
+
+### End-to-end tests (Playwright)
+
+E2E tests cover the 10 key user journeys (homepage, match list, match detail, model probabilities, prediction submit, community update, duplicate handling, forecast, teams/news, mobile nav).
+
+**Prerequisites:** backend and frontend must be running locally.
+
+```bash
+# Start the backend (Docker Compose)
+docker compose up -d
+
+# Start the frontend dev server
+cd frontend && npm run dev
+
+# Run all E2E tests (headless Chromium)
+cd frontend && npm run e2e
+
+# Run with Playwright UI (interactive, step-through)
+cd frontend && npm run e2e:ui
+
+# Run a single test by title substring
+cd frontend && npx playwright test --grep "homepage"
+```
+
+Traces and screenshots are saved to `frontend/playwright-results/` only on failure.
 
 ## Project Structure
 

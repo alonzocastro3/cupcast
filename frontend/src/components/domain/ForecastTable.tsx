@@ -93,7 +93,7 @@ export function ForecastTable({ teams }: Props) {
   );
 
   return (
-    <div className="overflow-x-auto -mx-4 sm:mx-0">
+    <div data-testid="forecast-table" className="overflow-x-auto -mx-4 sm:mx-0">
       <table className="w-full min-w-[560px] border-collapse text-sm">
         <caption className="sr-only">Tournament forecast — click column headers to sort</caption>
         <thead>

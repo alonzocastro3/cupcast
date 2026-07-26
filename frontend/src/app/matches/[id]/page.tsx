@@ -181,7 +181,7 @@ export default async function MatchPage({ params }: Props) {
 
       {/* Model Prediction */}
       {prediction ? (
-        <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6 mb-6">
+        <div data-testid="model-prediction" className="rounded-2xl border border-gray-800 bg-gray-900 p-6 mb-6">
           <div className="flex items-center justify-between mb-5">
             <div>
               <h2 className="text-base font-bold text-white">Model Prediction</h2>

@@ -15,6 +15,7 @@ export function MatchCard({ match, homeTeam, awayTeam }: MatchCardProps) {
   return (
     <Link
       href={`/matches/${match.id}`}
+      data-testid="match-card"
       className="group block rounded-xl border border-gray-800 bg-gray-900 p-5 transition-all duration-200 hover:border-emerald-500/50 hover:bg-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
     >
       {/* Top row: stage + status */}

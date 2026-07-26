@@ -16,7 +16,7 @@ export function MatchInteractive({ matchId, initialSummary }: Props) {
   return (
     <>
       {/* Community Predictions */}
-      <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+      <div data-testid="community-predictions" className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
         <h2 className="text-base font-bold text-white mb-5">Community Predictions</h2>
 
         {!summary || summary.total_predictions === 0 ? (
@@ -27,7 +27,7 @@ export function MatchInteractive({ matchId, initialSummary }: Props) {
           />
         ) : (
           <div>
-            <p className="text-xs text-gray-500 mb-4">
+            <p data-testid="community-total" className="text-xs text-gray-500 mb-4">
               Based on {summary.total_predictions} prediction
               {summary.total_predictions !== 1 ? "s" : ""}
             </p>
