@@ -38,7 +38,12 @@ test("user can submit a match prediction and see success message", async ({ page
   await page.getByTestId("match-card").first().click();
   await expect(page).toHaveURL(/\/matches\/\d+/);
 
-  await page.getByRole("button", { name: "Home Win" }).click();
+  // Retry click until React hydration registers it (aria-pressed flips via React state)
+  const homeWin = page.getByRole("button", { name: "Home Win" });
+  await expect(async () => {
+    await homeWin.click();
+    await expect(homeWin).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+  }).toPass({ timeout: 30000 });
   await page.getByRole("button", { name: "Submit Prediction" }).click();
 
   await expect(page.getByRole("status")).toContainText("submitted");
@@ -52,7 +57,11 @@ test("community predictions section updates after a submission", async ({ page }
   await cards.nth(1).click();
   await expect(page).toHaveURL(/\/matches\/\d+/);
 
-  await page.getByRole("button", { name: "Away Win" }).click();
+  const awayWin = page.getByRole("button", { name: "Away Win" });
+  await expect(async () => {
+    await awayWin.click();
+    await expect(awayWin).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+  }).toPass({ timeout: 30000 });
   await page.getByRole("button", { name: "Submit Prediction" }).click();
   await expect(page.getByRole("status")).toContainText("submitted");
 
@@ -70,7 +79,11 @@ test("submitting a second prediction for the same match shows already-submitted 
   await expect(page).toHaveURL(/\/matches\/\d+/);
 
   // First prediction
-  await page.getByRole("button", { name: "Draw" }).click();
+  const draw = page.getByRole("button", { name: "Draw" });
+  await expect(async () => {
+    await draw.click();
+    await expect(draw).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+  }).toPass({ timeout: 30000 });
   await page.getByRole("button", { name: "Submit Prediction" }).click();
   await expect(page.getByRole("status")).toContainText("submitted");
 
@@ -107,10 +120,12 @@ test("mobile hamburger menu opens and navigates to matches", async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  // Open mobile menu
+  // Retry click until React hydration registers it (aria-expanded flips via React state)
   const hamburger = page.getByRole("button", { name: /open menu/i });
-  await expect(hamburger).toBeVisible();
-  await hamburger.click();
+  await expect(async () => {
+    await hamburger.click();
+    await expect(hamburger).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass({ timeout: 30000 });
 
   // Mobile nav becomes visible
   await expect(page.locator("#mobile-menu")).toBeVisible();

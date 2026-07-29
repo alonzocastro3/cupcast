@@ -1,575 +1,346 @@
 # CupCast
 
-World Cup prediction and live intelligence dashboard.
-
 [![Backend CI](https://github.com/alonzocastro3/cupcast/actions/workflows/backend.yml/badge.svg)](https://github.com/alonzocastro3/cupcast/actions/workflows/backend.yml)
 [![Frontend CI](https://github.com/alonzocastro3/cupcast/actions/workflows/frontend.yml/badge.svg)](https://github.com/alonzocastro3/cupcast/actions/workflows/frontend.yml)
 
-## Stack
+CupCast is a World Cup 2026 prediction dashboard that combines a deterministic, explainable scoring model with community voting and Monte Carlo tournament simulation. Users can browse team statistics, view model-generated win probabilities for each fixture, submit anonymous outcome predictions, see how the community voted, and explore championship probability rankings derived from 1,000 simulated tournaments — all without creating an account.
 
-| Layer    | Technology                        |
-|----------|-----------------------------------|
-| Frontend | Next.js 15, TypeScript, Tailwind  |
-| Backend  | FastAPI, Python 3.12              |
-| Database | PostgreSQL 16                     |
-| Cache    | Redis 7                           |
-| Dev      | Docker Compose                    |
+## Live Demo
 
-## Quick Start
+> Live demo URL — add once deployed.
 
-### Prerequisites
+> **Screenshot:** Add a screenshot of the match detail page once deployed.
 
-- Docker and Docker Compose v2
+---
 
-### 1. Configure environment
+## Features
 
-```bash
-cp .env.example .env
+- **Model predictions** — win/draw/loss probabilities for every match, derived from a transparent weighted scoring formula (no black-box ML)
+- **Plain-English explanations** — every prediction includes a human-readable summary of the key factors
+- **Community voting** — anonymous outcome predictions with live percentage breakdowns; one vote per browser session per match
+- **Tournament forecast** — Monte Carlo simulation (default 1,000 runs) producing championship, final, and group-advance probabilities for every team
+- **News sentiment** — per-team sentiment scores derived from recent World Cup headlines via VADER
+- **Live data ingestion** — background worker syncs teams and fixtures from football-data.org every 15 minutes
+- **Health probes** — `/health/live` (liveness) and `/health/ready` (readiness, checks PostgreSQL + Redis)
+- **Zero-dependency seed data** — 8 teams and 12 fixtures included; the app runs without any external API keys
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Browser["Browser"]
+    Frontend["Next.js 15\n(port 3000)"]
+    Backend["FastAPI\n(port 8000)"]
+    PG["PostgreSQL 16\n(port 5432)"]
+    Redis["Redis 7\n(port 6379)"]
+    Worker["Background Worker\n(asyncio, 15-min cycle)"]
+    FD["football-data.org\n(v4 API)"]
+    NA["NewsAPI.org"]
+
+    Browser -->|HTTP| Frontend
+    Frontend -->|server-side fetch| Backend
+    Backend -->|SQL async| PG
+    Backend -->|cache-aside| Redis
+    Worker -->|pg_try_advisory_lock| PG
+    Worker -->|HTTP + backoff| FD
+    Backend -->|on-demand HTTP| NA
 ```
 
-Edit `.env` if you need non-default credentials.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for a detailed walk-through of every component, the request lifecycle, the caching strategy, and failure modes.
 
-### 2. Start all services
+---
+
+## Technology Stack
+
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| Frontend | Next.js (App Router) | 15 |
+| Frontend | React | 19 |
+| Frontend | TypeScript + Tailwind CSS | — |
+| Backend | FastAPI | ≥ 0.115 |
+| Backend | Python | 3.12 |
+| Backend | SQLAlchemy (async) | 2.0 |
+| Backend | asyncpg | ≥ 0.29 |
+| Backend | Alembic | ≥ 1.13 |
+| Backend | pydantic-settings | ≥ 2.3 |
+| Backend | redis[asyncio] | ≥ 5.0 |
+| Backend | vaderSentiment | 3.3.2 |
+| Backend | slowapi | ≥ 0.1.9 |
+| Database | PostgreSQL | 16 |
+| Cache | Redis | 7 |
+| Infra | Docker Compose | v2 |
+| Testing (backend) | pytest + pytest-asyncio | — |
+| Testing (frontend) | Vitest + Playwright | — |
+
+---
+
+## Local Setup
+
+### Option A — Docker Compose (recommended)
+
+**Prerequisites:** Docker and Docker Compose v2.
 
 ```bash
+# 1. Clone and configure
+git clone https://github.com/alonzocastro3/cupcast.git
+cd cupcast
+cp .env.example .env          # defaults work out of the box
+
+# 2. Start all five services
 docker compose up --build
+
+# 3. Apply database migrations
+docker compose exec backend alembic upgrade head
+
+# 4. Load seed data (8 teams, 12 fixtures)
+docker compose exec backend python -m app.seed
 ```
 
-| Service      | URL                          |
-|--------------|------------------------------|
-| Frontend     | http://localhost:3000        |
-| Backend API  | http://localhost:8000        |
-| API docs     | http://localhost:8000/docs   |
-| Redoc        | http://localhost:8000/redoc  |
+| Service | URL |
+|---------|-----|
+| Frontend | http://localhost:3000 |
+| Backend API | http://localhost:8000 |
+| Interactive API docs | http://localhost:8000/docs |
+| ReDoc | http://localhost:8000/redoc |
 
-### 3. Verify each service
+### Option B — Native development
 
-```bash
-# Backend health
-curl http://localhost:8000/health
+**Prerequisites:** Python 3.12, Node.js 20+, a running PostgreSQL 16 instance, a running Redis 7 instance.
 
-# PostgreSQL
-docker compose exec db psql -U cupcast -c "\l"
-
-# Redis
-docker compose exec redis redis-cli ping
-```
-
-## Local Development (without Docker)
-
-### Backend
+**Backend:**
 
 ```bash
 cd backend
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-cp .env.example .env             # edit DATABASE_URL and REDIS_URL
+cp .env.example .env               # edit DATABASE_URL and REDIS_URL
+alembic upgrade head
+python -m app.seed
 uvicorn app.main:app --reload
 ```
 
-### Frontend
+**Frontend:**
 
 ```bash
 cd frontend
-cp .env.local.example .env.local
+cp .env.local.example .env.local   # defaults work for local backend
 npm install
 npm run dev
 ```
 
-## API Endpoints
-
-All endpoints are under `/api/v1`. Interactive docs at `http://localhost:8000/docs`.
-
-### Teams
-
-```bash
-# List all teams (paginated)
-curl "http://localhost:8000/api/v1/teams"
-curl "http://localhost:8000/api/v1/teams?limit=5&offset=0"
-
-# Get a single team
-curl "http://localhost:8000/api/v1/teams/1"
-```
-
-### Matches
-
-```bash
-# List all matches
-curl "http://localhost:8000/api/v1/matches"
-
-# Filter by status (scheduled | live | finished | cancelled)
-curl "http://localhost:8000/api/v1/matches?status=scheduled"
-
-# Filter by stage
-curl "http://localhost:8000/api/v1/matches?stage=group_a"
-
-# Filter by team (home OR away)
-curl "http://localhost:8000/api/v1/matches?team_id=1"
-
-# Combine filters + pagination
-curl "http://localhost:8000/api/v1/matches?status=live&stage=group_b&limit=10&offset=0"
-
-# Get a single match
-curl "http://localhost:8000/api/v1/matches/1"
-
-# Prediction summary for a match
-curl "http://localhost:8000/api/v1/matches/1/prediction-summary"
-
-# Model prediction for a match
-curl "http://localhost:8000/api/v1/matches/1/model-prediction"
-```
-
-### Predictions (anonymous submission)
-
-```bash
-# Submit a prediction (outcome only)
-curl -X POST "http://localhost:8000/api/v1/matches/1/predictions" \
-  -H "Content-Type: application/json" \
-  -d '{"session_id": "my-browser-uuid", "predicted_outcome": "home_win"}'
-
-# Submit a prediction with score guess
-curl -X POST "http://localhost:8000/api/v1/matches/1/predictions" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "session_id": "my-browser-uuid",
-    "predicted_outcome": "home_win",
-    "predicted_home_score": 2,
-    "predicted_away_score": 1
-  }'
-```
-
-**Request fields:**
-| Field | Type | Required | Rules |
-|-------|------|----------|-------|
-| `session_id` | string | yes | 1–36 chars |
-| `predicted_outcome` | `home_win` \| `draw` \| `away_win` | yes | |
-| `predicted_home_score` | integer ≥ 0 | no | must be paired with away score; must agree with outcome |
-| `predicted_away_score` | integer ≥ 0 | no | must be paired with home score |
-
-**Response (201 Created):**
-```json
-{
-  "prediction": {
-    "id": 1,
-    "match_id": 1,
-    "session_id": "my-browser-uuid",
-    "predicted_outcome": "home_win",
-    "predicted_home_score": 2,
-    "predicted_away_score": 1,
-    "created_at": "2026-06-15T15:00:00Z"
-  },
-  "community_summary": {
-    "match_id": 1,
-    "total_predictions": 151,
-    "home_win_count": 91,
-    "draw_count": 30,
-    "away_win_count": 30,
-    "home_win_percentage": 60.26,
-    "draw_percentage": 19.87,
-    "away_win_percentage": 19.87
-  }
-}
-```
-
-**Error responses:**
-| Status | Reason |
-|--------|--------|
-| 404 | Match not found |
-| 409 | Session has already predicted this match |
-| 422 | Invalid field values (bad outcome, negative score, score/outcome mismatch, partial scores) |
-
-## Caching
-
-All read endpoints are served from Redis when available. Redis failures are swallowed silently and the request falls through to PostgreSQL, so the API stays up even if Redis is down.
-
-| Endpoint | Cache key pattern | TTL |
-|----------|-------------------|-----|
-| `GET /api/v1/teams` | `cupcast:teams:list:{limit}:{offset}` | 10 min |
-| `GET /api/v1/teams/{id}` | `cupcast:teams:{id}` | 10 min |
-| `GET /api/v1/matches` | `cupcast:matches:list:{limit}:{offset}:{status}:{stage}:{team_id}` | 2 min |
-| `GET /api/v1/matches/{id}` | `cupcast:matches:{id}` | 2 min |
-| `GET /api/v1/matches/{id}/model-prediction` | `cupcast:matches:{id}:model-prediction` | 5 min |
-| `GET /api/v1/matches/{id}/prediction-summary` | `cupcast:matches:{id}:prediction-summary` | 30 sec |
-
-`POST /api/v1/matches/{id}/predictions` deletes the prediction-summary cache key immediately after inserting the new prediction, so the next GET returns a fresh count from PostgreSQL.
-
-Cache behaviour is logged at `DEBUG` level (`cache hit`, `cache miss`, `cache invalidated`). Errors are logged at `WARNING` level but never propagated to API consumers.
-
-**Paginated response shape:**
-```json
-{
-  "items": [...],
-  "total": 12,
-  "limit": 20,
-  "offset": 0
-}
-```
-
-**Prediction summary shape:**
-```json
-{
-  "match_id": 1,
-  "total_predictions": 150,
-  "home_win_count": 90,
-  "draw_count": 30,
-  "away_win_count": 30,
-  "home_win_percentage": 60.0,
-  "draw_percentage": 20.0,
-  "away_win_percentage": 20.0
-}
-```
-
-## Prediction Engine
-
-`GET /api/v1/matches/{match_id}/model-prediction` returns a deterministic, explainable probability estimate with no ML dependencies.
-
-### Formula
-
-For each team a **strength score** is computed as a weighted sum of five normalized features:
-
-| Feature | Weight | Source field(s) |
-|---------|--------|-----------------|
-| Attacking | 25 % | `goals_for / (goals_for + goals_against)` |
-| Elo | 25 % | sigmoid((elo_rating − 1500) / 200) |
-| Defensive | 20 % | `1 − goals_against / (goals_for + goals_against)` |
-| FIFA ranking | 20 % | `1 − log(rank) / log(210)` (rank 1 → 1.0) |
-| Recent form | 5 % | `recent_form_score` clamped to [0, 1] |
-| Win rate | 5 % | `wins / (wins + draws + losses)` |
-
-A **home advantage bonus** (+0.05) is added to the home score. A **draw score** is derived as a baseline fraction of the average team strength. The three raw scores are passed through **softmax** to produce probabilities that sum to 1.0. Values are clamped to [0.01, 0.98] before re-normalizing to prevent degenerate outputs on extreme inputs.
-
-**Confidence** is scaled as `(max_probability − 0.333) / 0.667` and represents how far the leading outcome is above a uniform three-way split.
-
-The engine lives in `backend/app/prediction_engine/` and is designed to be swapped out for a trained model without changing the API contract.
-
-## Database Migrations
-
-```bash
-# Apply all pending migrations (required after first docker compose up)
-docker compose exec backend alembic upgrade head
-
-# Generate a migration after changing models
-docker compose exec backend alembic revision --autogenerate -m "describe change"
-
-# Roll back one step
-docker compose exec backend alembic downgrade -1
-
-# Check current state
-docker compose exec backend alembic current
-```
-
-## Seed Data
-
-Populates 8 teams (Groups A & B) and 12 group-stage matches. Safe to run multiple times.
-
-```bash
-docker compose exec backend python -m app.seed
-```
-
-To reseed after running tests (tests use an isolated `cupcast_test` database and do not touch `cupcast`):
-
-```bash
-docker compose exec backend python -m app.seed
-```
-
-## Data Ingestion
-
-CupCast can pull live team and fixture data from [football-data.org](https://www.football-data.org/) and upsert it into the database. The seed data is never deleted — ingestion only inserts or updates records.
-
-### 1. Get a free API key
-
-Register at https://www.football-data.org/client/register. The free tier covers World Cup fixtures.
-
-### 2. Set the environment variable
-
-Add to your `backend/.env` file:
-
-```env
-FOOTBALL_API_KEY=your_key_here
-```
-
-Optional settings (defaults shown):
-
-```env
-FOOTBALL_TOURNAMENT_ID=WC
-FOOTBALL_API_BASE_URL=https://api.football-data.org
-FOOTBALL_API_TIMEOUT=10.0
-FOOTBALL_API_MAX_RETRIES=3
-```
-
-### 3. Run the sync
-
-```bash
-# Via Docker
-docker compose exec backend python -m app.jobs.sync_tournament_data
-
-# Locally (inside the backend venv)
-python -m app.jobs.sync_tournament_data
-```
-
-### Output
-
-```
-2026-07-18T12:00:00 [INFO] __main__ — Starting sync — tournament=WC provider=https://api.football-data.org
-2026-07-18T12:00:02 [INFO] app.services.ingestion_service — Teams — inserted=32 updated=0 skipped=0 failed=0
-2026-07-18T12:00:03 [INFO] app.services.ingestion_service — Fixtures — inserted=64 updated=0 skipped=0 failed=0
-2026-07-18T12:00:03 [INFO] __main__ — Sync complete — no failures.
-```
-
-If `FOOTBALL_API_KEY` is not set the command exits immediately with a clear message (exit code 1) and no database changes are made. The seed data remains intact.
-
-## Background Worker
-
-CupCast includes a dedicated worker service that syncs tournament data on a configurable interval. It runs in a **separate Docker container** — the FastAPI web process never schedules background work.
-
-### Architecture
-
-```
-┌───────────┐   HTTP    ┌──────────────────────────────────┐
-│  Frontend │ ────────► │  backend  (FastAPI / uvicorn)    │
-└───────────┘           └──────────────────────────────────┘
-                                        │
-                              PostgreSQL + Redis (shared)
-                                        │
-                        ┌──────────────────────────────────┐
-                        │  worker  (asyncio loop)          │
-                        │                                  │
-                        │  every SYNC_INTERVAL_SECONDS:    │
-                        │  1. pg_try_advisory_lock         │
-                        │  2. fetch from football-data.org │
-                        │  3. upsert teams + fixtures      │
-                        │  4. release lock                 │
-                        │  5. write /tmp/worker_health.json│
-                        └──────────────────────────────────┘
-```
-
-### Concurrency safety
-
-The worker acquires a **PostgreSQL session-level advisory lock** (`pg_try_advisory_lock`) at the start of each sync. If a second worker replica tries to start while the first is running, it skips the cycle and logs:
-
-```
-Advisory lock (key=20261001) not acquired — another worker is syncing. Skipping this cycle.
-```
-
-The lock is released automatically when the connection closes, so crashes never deadlock.
-
-### Configuration
-
-| Variable | Default | Description |
-|---|---|---|
-| `SYNC_INTERVAL_SECONDS` | `900` | Seconds between sync cycles (15 min) |
-| `SYNC_LOCK_KEY` | `20261001` | PostgreSQL advisory lock integer key |
-| `FOOTBALL_API_KEY` | *(none)* | Required for live data; worker keeps running without it |
-
-Add to `backend/.env` (or the root `.env` used by Docker Compose):
-
-```env
-FOOTBALL_API_KEY=your_key_here
-SYNC_INTERVAL_SECONDS=900
-```
-
-### Starting the worker
-
-Included in `docker-compose.yml` — starts automatically with:
-
-```bash
-docker compose up --build
-```
-
-To run standalone (local dev, inside the backend venv):
+**Background worker (optional — needed for live data sync):**
 
 ```bash
 cd backend
+source .venv/bin/activate
 python -m app.worker.main
 ```
 
-### Worker logs
+---
 
-```
-2026-07-18T15:00:00 [INFO] app.worker.scheduler — Worker started — interval=900s tournament=WC lock_key=20261001
-2026-07-18T15:00:00 [INFO] app.worker.scheduler — Sync starting — tournament=WC
-2026-07-18T15:00:12 [INFO] app.services.ingestion_service — Teams — inserted=0 updated=4 skipped=28 failed=0
-2026-07-18T15:00:13 [INFO] app.services.ingestion_service — Fixtures — inserted=2 updated=10 skipped=52 failed=0
-2026-07-18T15:00:13 [INFO] app.worker.scheduler — Sync finished in 13.1s — inserted=2 updated=14 skipped=80 failed=0
-```
+## Environment Variables
 
-### Health check
+### Key backend variables
 
-Docker polls `/tmp/worker_health.json` every 60 s. The worker is healthy if `checked_at` is within `2 × SYNC_INTERVAL_SECONDS` of now. Inspect directly:
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DATABASE_URL` | `postgresql+asyncpg://cupcast:cupcast@localhost:5432/cupcast` | PostgreSQL connection string |
+| `REDIS_URL` | `redis://localhost:6379` | Redis connection string |
+| `CORS_ORIGINS` | `http://localhost:3000` | Comma-separated allowed origins |
+| `ENVIRONMENT` | `development` | `development`, `production`, or `test` |
+| `FOOTBALL_API_KEY` | _(none)_ | football-data.org key — data sync skipped when absent |
+| `NEWS_API_KEY` | _(none)_ | NewsAPI.org key — news endpoint returns empty list when absent |
+| `SYNC_INTERVAL_SECONDS` | `900` | Background worker sync interval |
 
-```bash
-docker compose exec worker cat /tmp/worker_health.json
-```
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the full variable reference and production configuration checklist.
 
-```json
-{
-  "checked_at": 1752847213.4,
-  "duration_s": 13.1,
-  "inserted": 2,
-  "updated": 14,
-  "skipped": 80,
-  "failed": 0,
-  "consecutive_failures": 0,
-  "skipped_no_key": false,
-  "skipped_locked": false
-}
-```
+### Key frontend variables
 
-### Graceful shutdown
+| Variable | Description |
+|----------|-------------|
+| `NEXT_PUBLIC_API_URL` | Backend base URL used by client components (default: `http://localhost:8000`) |
+| `API_URL` | Server-only backend URL for Docker internal routing (e.g. `http://backend:8000`) |
+| `NEXT_PUBLIC_SITE_URL` | Public site URL for Open Graph metadata |
 
-The worker installs `SIGTERM` and `SIGINT` handlers that call `scheduler.stop()`. The loop exits within 1 second (sleep ticks are 1 s). Docker Compose sends `SIGTERM` on `docker compose stop`, so no sync is ever left half-finished.
+---
 
-## Running Tests
+## Testing
 
-### Unit / integration tests
+### Backend (pytest)
 
-Tests run against a separate `cupcast_test` database (created automatically by the test suite).
+Tests run against a dedicated `cupcast_test` database that the test suite creates automatically.
 
 ```bash
-# All tests with verbose output
+# Via Docker
 docker compose exec backend pytest -v
 
-# A single file
-docker compose exec backend pytest tests/test_models.py -v
-docker compose exec backend pytest tests/test_seed.py -v
-
-# Locally (requires Postgres + Redis running)
+# Locally
 cd backend && pytest -v
+
+# Coverage report
+cd backend && pytest --cov=app --cov-report=term-missing
 ```
 
-### End-to-end tests (Playwright)
+### Frontend unit tests (Vitest)
 
-E2E tests cover the 10 key user journeys (homepage, match list, match detail, model probabilities, prediction submit, community update, duplicate handling, forecast, teams/news, mobile nav).
-
-**Prerequisites:** backend and frontend must be running locally.
+28 tests across 2 test files covering `PredictionForm` and `SentimentCard`.
 
 ```bash
-# Start the backend (Docker Compose)
+cd frontend && npm test
+```
+
+### Frontend end-to-end tests (Playwright)
+
+10 journeys: homepage, match list, match detail, model probabilities, prediction submit, community update, duplicate handling, tournament forecast, teams + news, mobile navigation.
+
+Requires the backend and frontend to be running.
+
+```bash
+# Start backend
 docker compose up -d
 
-# Start the frontend dev server
+# Start frontend dev server
 cd frontend && npm run dev
 
-# Run all E2E tests (headless Chromium)
+# Run E2E tests (headless Chromium)
 cd frontend && npm run e2e
 
-# Run with Playwright UI (interactive, step-through)
+# Interactive UI mode
 cd frontend && npm run e2e:ui
-
-# Run a single test by title substring
-cd frontend && npx playwright test --grep "homepage"
 ```
 
-Traces and screenshots are saved to `frontend/playwright-results/` only on failure.
+Traces and screenshots are saved to `frontend/playwright-results/` on failure only.
 
-## Project Structure
+### Linting and type checking
 
-```
-cupcast/
-├── docker-compose.yml           # db, redis, backend, worker, frontend
-├── .env.example
-├── backend/
-│   ├── Dockerfile
-│   ├── pyproject.toml
-│   ├── alembic/
-│   │   ├── env.py               # Async migration runner
-│   │   └── versions/            # Generated migration files
-│   ├── app/
-│   │   ├── main.py              # FastAPI app, CORS
-│   │   ├── config.py            # Typed settings (pydantic-settings)
-│   │   ├── database.py          # Async SQLAlchemy engine + Base + get_db
-│   │   ├── cache.py             # Redis async client
-│   │   ├── enums.py             # MatchStatus, PredictedOutcome
-│   │   ├── seed.py              # Idempotent seed script
-│   │   ├── models/
-│   │   │   ├── team.py          # Team ORM model (+ external_id)
-│   │   │   ├── match.py         # Match ORM model
-│   │   │   └── prediction.py    # Prediction ORM model
-│   │   ├── schemas/
-│   │   │   ├── team.py          # Team Pydantic schemas
-│   │   │   ├── match.py         # Match Pydantic schemas
-│   │   │   └── prediction.py    # Prediction Pydantic schemas
-│   │   ├── integrations/
-│   │   │   └── football/
-│   │   │       ├── base.py      # FootballDataProvider ABC + RawTeam/RawFixture
-│   │   │       └── provider.py  # football-data.org v4 adapter (retries + backoff)
-│   │   ├── jobs/
-│   │   │   └── sync_tournament_data.py  # One-shot CLI sync command
-│   │   ├── services/
-│   │   │   └── ingestion_service.py     # Upsert logic + SyncResult
-│   │   └── worker/
-│   │       ├── main.py          # Entry point: asyncio loop + SIGTERM handler
-│   │       ├── scheduler.py     # SyncScheduler (interval + tick logic)
-│   │       ├── lock.py          # PostgreSQL advisory lock context manager
-│   │       └── health.py        # /tmp/worker_health.json writer/reader
-│   └── tests/
-│       ├── conftest.py          # HTTP client + test DB fixtures
-│       ├── test_health.py
-│       ├── test_models.py       # DB constraint integration tests
-│       ├── test_seed.py         # Seed correctness + idempotency
-│       ├── test_ingestion.py    # Ingestion service: upserts, idempotency, errors
-│       └── test_worker.py       # Advisory lock, scheduler ticks, failure recovery
-└── frontend/
-    ├── Dockerfile
-    ├── package.json
-    └── src/app/                 # Next.js App Router
+```bash
+# Python
+cd backend && ruff check .
+
+# TypeScript
+cd frontend && npm run type-check
+cd frontend && npm run lint
 ```
 
-## Security
+---
 
-### Headers
+## Deployment
 
-Every response includes the following security headers:
+See [DEPLOYMENT.md](DEPLOYMENT.md) for full instructions covering:
 
-| Header | Value |
-|--------|-------|
-| `X-Content-Type-Options` | `nosniff` |
-| `X-Frame-Options` | `DENY` |
-| `X-XSS-Protection` | `0` (let CSP handle XSS) |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Permissions-Policy` | `geolocation=(), microphone=(), camera=()` |
-| `Strict-Transport-Security` | Set only when `ENVIRONMENT=production` |
+- Vercel (frontend) + containerised backend — recommended path
+- Self-hosted Docker Compose on a VPS
+- Database migration safety rules and rollback procedure
+- Production environment variable checklist
+- Smoke test script
 
-### Rate limiting
+---
 
-`POST /api/v1/matches/{id}/predictions` is limited to **10 requests per minute per IP**. Clients that exceed the limit receive `429 Too Many Requests` with a `Retry-After: 60` header.
+## Prediction Model Methodology
 
-### Exception handling
+The model lives in `backend/app/prediction_engine/` (version `1.0.0`). It is a deterministic weighted scoring formula — no trained ML model, no external model weights.
 
-Unhandled exceptions return a generic `{"detail": "Internal server error"}` response. Stack traces are never exposed unless `DEBUG=true` (forbidden in production). All errors include a `request_id` for log correlation.
+### Feature extraction
 
-### Request tracing
+Each team's strength score is a weighted sum of six normalized features:
 
-Every request receives an `X-Request-ID` header in the response. Clients may inject their own value via `X-Request-ID` on the request and it will be echoed back.
+| Feature | Weight | Formula |
+|---------|--------|---------|
+| Attacking | 25% | `goals_for / (goals_for + goals_against)` — default 0.5 |
+| Elo | 25% | `1 / (1 + exp(-(elo_rating − 1500) / 200))` |
+| Defensive | 20% | `1 − goals_against / (goals_for + goals_against)` |
+| FIFA ranking | 20% | `1 − log(rank) / log(210)` — rank 1 → 1.0 |
+| Recent form | 5% | `recent_form_score` clamped to [0, 1] |
+| Win rate | 5% | `wins / (wins + draws + losses)` |
 
-### CORS
+### Scoring and probability
 
-Allowed origins are configured via `CORS_ORIGINS` (comma-separated). In production this must be an explicit list — wildcard origins are rejected.
+```
+home_score = weighted_sum(home_features) + 0.05   # home advantage
+away_score = weighted_sum(away_features)
+draw_score = 0.30 × (home_score + away_score) / 2
 
-### Trusted hosts
+[p_home, p_draw, p_away] = softmax([home_score, draw_score, away_score])
+```
 
-Set `ALLOWED_HOSTS` to your domain(s) in production. If not `*`, the API rejects requests with mismatched `Host` headers with `400 Bad Request`.
+Probabilities are clamped to [0.01, 0.98] and re-normalised to ensure the sum is exactly 1.0.
 
-### API docs
+**Confidence** is scaled as `(max_probability − 0.333) / 0.667` — how far the leading outcome sits above a uniform three-way split.
 
-Interactive docs (`/docs`, `/redoc`) are disabled when `ENVIRONMENT=production`.
+> **Accuracy note:** The model has not been back-tested against historical match results. Feature weights were chosen by domain reasoning, not optimisation. Predictions are structurally reasonable but empirically unvalidated.
 
-## Production Checklist
+---
 
-Before going live, verify each item:
+## Tournament Simulation Methodology
 
-- [ ] `ENVIRONMENT=production` is set
-- [ ] `DEBUG=false` (default) — stack traces are suppressed
-- [ ] `CORS_ORIGINS` is an explicit list of allowed origins (no `*`)
-- [ ] `ALLOWED_HOSTS` is set to your domain(s) (not `*`)
-- [ ] `SECRET_KEY` / credentials are stored in secrets management (not in `.env` committed to git)
-- [ ] `FOOTBALL_API_KEY` and `NEWS_API_KEY` are set if live data ingestion is needed
-- [ ] PostgreSQL is provisioned with appropriate connection limits; `DATABASE_POOL_SIZE` and `DATABASE_POOL_MAX_OVERFLOW` are tuned
-- [ ] Redis is reachable and `REDIS_URL` is set; `REDIS_SOCKET_TIMEOUT` is configured
-- [ ] HTTPS is terminated at the load balancer / reverse proxy; HSTS fires automatically when `ENVIRONMENT=production`
-- [ ] `POST /health/ready` returns `200` (both PostgreSQL and Redis are reachable)
-- [ ] Log aggregation is configured to ingest JSON logs (`LOG_LEVEL=INFO` or `WARNING`)
-- [ ] Dependabot is enabled and dependency PRs are being reviewed
-- [ ] CI coverage gate passes (`--cov-fail-under=70`)
-- [ ] No secrets in git history (`git log` + `git diff` review before first push)
+`GET /api/v1/simulations/tournament` runs N independent Monte Carlo simulations (default 1,000; range 100–10,000) of the full tournament.
+
+**Group stage:** round-robin within each group, 3/1/0 points, top 2 advance. Tie-breaking order: points → goal difference → goals scored → alphabetical team code. Goal counts are synthetic (used only for tie-breaking).
+
+**Knockout:** adjacent groups are paired (Group A winner vs Group B runner-up, and vice versa). Drawn knockout matches are resolved by a 50/50 coin flip (penalty-shootout proxy).
+
+**Optimisation:** the prediction model is deterministic, so each team pair is evaluated only once and the result is cached across all N simulations.
+
+### Documented limitations
+
+1. Goal counts are synthetic — the model predicts win/draw/loss probabilities, not scores
+2. Home advantage (+0.05) is always applied to the "first" team in each pairing; no neutral-ground mode
+3. Tie-breaking uses no head-to-head record within groups
+4. Knockout draws are resolved by a coin flip, not an extra-time model
+5. For a 2-group bracket, `group_advance`, `quarterfinal`, and `semifinal` probabilities are identical
+6. Probabilities reflect historical statistics stored in the database; real-time form is not captured
+
+---
+
+## Data Sources
+
+| Source | Tier | Used for |
+|--------|------|---------|
+| [football-data.org](https://www.football-data.org/) v4 | Free | Team names, country codes, flags, group assignments, fixture schedule, live scores |
+| [NewsAPI.org](https://newsapi.org/) | Free developer | English-language World Cup headlines for sentiment analysis |
+| VADER lexicon (bundled) | — | Rule-based sentiment scoring of article titles and summaries |
+| Seed data (hardcoded) | — | 8 teams (Groups A & B), 12 group-stage matches — no API keys required |
+
+Both external APIs enforce rate limits. The football-data.org adapter retries on 429 and 5xx with exponential backoff (1 s, 2 s, 4 s). NewsAPI queries are cached in Redis for 10 minutes to avoid redundant requests.
+
+---
+
+## Known Limitations
+
+- **No model accuracy evaluation.** The prediction engine has not been back-tested against historical World Cup outcomes. Probabilities should be treated as illustrative, not predictive.
+- **Heuristic draw baseline.** The draw score (`0.30 × average team strength`) is not empirically calibrated.
+- **Fixed home advantage.** The +0.05 home bonus does not vary by venue or team.
+- **VADER is designed for social media, not sports journalism.** Sentiment scores are approximate; sarcasm and irony in headlines are not handled.
+- **Seed data is minimal.** The built-in seed covers only 8 teams. A live football-data.org API key is needed for a full 32-team tournament.
+- **Single-replica caching.** Cache keys embed pagination parameters, leading to low hit rates for diverse query combinations.
+- **No authentication.** The duplicate-prediction check relies on a client-generated session ID; it is not tamper-resistant.
+
+---
+
+## Future Improvements
+
+These are ideas for future development — none are currently implemented.
+
+- Back-test the model against historical World Cup and international results; report Brier score and log-loss
+- Train and evaluate a logistic regression or gradient-boosted model as an alternative to the rule-based scorer; swap in via the `ModelPredictor` interface without API changes
+- Add a score prediction model (goals scored distribution) to replace synthetic tie-breaking goals
+- Implement neutral-ground mode (remove home advantage for knockout rounds at neutral venues)
+- Add authentication and persistent user profiles to track prediction accuracy over time
+- Export tournament forecast data as CSV
+- Add push notifications for live match score updates
+- Expand sentiment analysis to include social media signals (Reddit, X/Twitter)
+- Add head-to-head record as a feature in the prediction model
+- Implement cache warming on startup to reduce cold-start latency
+
+---
+
+## Further Reading
+
+| Document | Purpose |
+|----------|---------|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Detailed system design, component descriptions, failure modes |
+| [API.md](API.md) | Full API reference with example requests and responses |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Production deployment guide |
